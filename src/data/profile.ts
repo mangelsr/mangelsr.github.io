@@ -72,7 +72,7 @@ export const profile: Profile = {
     es: 'Senior Software Engineer · +9 años desarrollando software',
   },
   email: 'mangelsr25@gmail.com',
-  website: 'https://mangelsr.github.io/',
+  website: 'https://mangelsr.dev/',
   linkedin: 'https://www.linkedin.com/in/mangelsr25',
   github: 'https://github.com/mangelsr',
   summary: {
