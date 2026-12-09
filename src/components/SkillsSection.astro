@@ -1,0 +1,92 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+---
+
+<section id="skills" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-index">02 /</span>
+      <h2 class="section-title">
+        <BiText text={{ en: 'Skills & Stack', es: 'Habilidades y Stack' }} />
+      </h2>
+    </div>
+
+    <div class="skills-grid">
+      {
+        profile.skillGroups.map((group) => (
+          <div class="glass-card skill-card reveal">
+            <h3 class="skill-category">
+              <Icon name="sparkles" size={16} />
+              <BiText text={group.category} />
+            </h3>
+            <div class="skill-pills">
+              {group.items.map((item) => (
+                <span class:list={['skill-pill', { 'is-featured': item.featured }]}>
+                  {item.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .skill-card {
+    padding: 1.5rem;
+  }
+
+  .skill-category {
+    margin: 0 0 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .skill-pill {
+    padding: 0.35rem 0.78rem;
+    border-radius: 0.65rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .skill-pill:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-1px);
+  }
+
+  .skill-pill.is-featured {
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    border-color: var(--border-accent);
+  }
+
+  @media (max-width: 900px) {
+    .skills-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,29 @@
+<canvas id="three-bg" class="three-bg" aria-hidden="true"></canvas>
+
+<script>
+  import { initThreeBackground } from '../scripts/threeScene';
+
+  const canvas = document.getElementById('three-bg');
+  if (canvas instanceof HTMLCanvasElement) {
+    const cleanup = initThreeBackground(canvas);
+    window.addEventListener('beforeunload', cleanup, { once: true });
+  }
+</script>
+
+<style>
+  .three-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+
+  @media print {
+    .three-bg {
+      display: none !important;
+    }
+  }
+</style>

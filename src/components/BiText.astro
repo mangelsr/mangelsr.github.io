@@ -1,0 +1,11 @@
+---
+import type { LocalizedText } from '../data/profile';
+
+interface Props {
+  text: LocalizedText;
+}
+
+const { text } = Astro.props;
+---
+
+<span data-lang-en>{text.en}</span><span data-lang-es>{text.es}</span>

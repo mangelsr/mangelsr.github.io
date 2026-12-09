@@ -1,0 +1,146 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+---
+
+<section id="education" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-index">03 /</span>
+      <h2 class="section-title">
+        <BiText text={{ en: 'Education & Certifications', es: 'Educación y Certificaciones' }} />
+      </h2>
+    </div>
+
+    <div class="edu-layout">
+      <div class="edu-list">
+        {
+          profile.education.map((edu) => (
+            <article class="glass-card edu-card reveal">
+              <div class="edu-top">
+                <span class="edu-icon">
+                  <Icon name="graduation" size={18} />
+                </span>
+                <div>
+                  <h3 class="edu-institution">{edu.institution}</h3>
+                  <p class="edu-degree">
+                    <BiText text={edu.degree} />
+                  </p>
+                  <span class="mono edu-period">
+                    <BiText text={edu.period} />
+                  </span>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="side-stack">
+        <article class="glass-card cert-card reveal">
+          <h3 class="side-title">
+            <Icon name="award" size={18} />
+            <BiText text={{ en: 'Certifications', es: 'Certificaciones' }} />
+          </h3>
+          <ul class="cert-list">
+            {profile.certifications.map((cert) => <li>{cert}</li>)}
+          </ul>
+        </article>
+
+        <article class="glass-card interest-card reveal">
+          <h3 class="side-title">
+            <Icon name="sparkles" size={18} />
+            <BiText text={{ en: 'Community & Interests', es: 'Comunidad e Intereses' }} />
+          </h3>
+          <ul class="interest-list" data-lang-en>
+            {profile.interests.en.map((item) => <li>{item}</li>)}
+          </ul>
+          <ul class="interest-list" data-lang-es>
+            {profile.interests.es.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .edu-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .edu-list,
+  .side-stack {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .edu-card,
+  .cert-card,
+  .interest-card {
+    padding: 1.4rem;
+  }
+
+  .edu-top {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .edu-icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.75rem;
+    background: var(--pill-bg);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .edu-institution {
+    margin: 0;
+    font-size: 1.06rem;
+    font-weight: 700;
+  }
+
+  .edu-degree {
+    margin: 0.3rem 0 0.4rem;
+    color: var(--text-soft);
+    font-size: 0.94rem;
+  }
+
+  .edu-period {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .side-title {
+    margin: 0 0 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .cert-list,
+  .interest-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.5rem;
+    color: var(--text-soft);
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 860px) {
+    .edu-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

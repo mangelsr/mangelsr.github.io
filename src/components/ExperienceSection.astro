@@ -1,0 +1,327 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+const getRoleCategory = (title: string): string => {
+  const lower = title.toLowerCase();
+  if (lower.includes('backend')) return 'backend';
+  if (lower.includes('frontend') || lower.includes('flutter') || lower.includes('web'))
+    return 'frontend';
+  return 'fullstack';
+};
+---
+
+<section id="experience" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-index">01 /</span>
+      <h2 class="section-title">
+        <BiText text={{ en: 'Experience', es: 'Experiencia' }} />
+      </h2>
+    </div>
+
+    <div class="filter-bar reveal no-print" role="tablist" aria-label="Filter experience by focus">
+      <button type="button" class="filter-pill is-active" data-filter="all">
+        <BiText text={{ en: 'All Roles', es: 'Todos' }} />
+      </button>
+      <button type="button" class="filter-pill" data-filter="fullstack">
+        Fullstack
+      </button>
+      <button type="button" class="filter-pill" data-filter="frontend">
+        Frontend &amp; Mobile
+      </button>
+      <button type="button" class="filter-pill" data-filter="backend">
+        Backend
+      </button>
+    </div>
+
+    <div class="timeline">
+      {
+        profile.experience.map((company) => {
+          const companyCategories = Array.from(
+            new Set(company.roles.map((r) => getRoleCategory(r.title.en)))
+          ).join(' ');
+
+          return (
+            <article
+              class="timeline-item reveal"
+              data-categories={companyCategories}
+            >
+              <div class="timeline-marker" aria-hidden="true">
+                <span class="marker-dot" />
+              </div>
+
+              <div class="glass-card exp-card">
+                <div class="company-header">
+                  <div>
+                    <h3 class="company-name">
+                      <Icon name="briefcase" size={17} />
+                      <span>{company.company}</span>
+                    </h3>
+                  </div>
+                  {company.totalDuration && (
+                    <span class="tag mono">
+                      <BiText text={company.totalDuration} />
+                    </span>
+                  )}
+                </div>
+
+                <div class="roles-stack">
+                  {company.roles.map((role) => {
+                    const cat = getRoleCategory(role.title.en);
+                    return (
+                      <div class="role-block" data-role-category={cat}>
+                        <div class="role-top">
+                          <div>
+                            <h4 class="role-title">
+                              <BiText text={role.title} />
+                            </h4>
+                            <div class="role-meta">
+                              <span class="mono period">
+                                <BiText text={role.period} />
+                              </span>
+                              {role.duration && (
+                                <span class="duration">
+                                  · <BiText text={role.duration} />
+                                </span>
+                              )}
+                              {role.location && (
+                                <span class="location">· {role.location}</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {role.highlights.en.length > 0 && (
+                          <>
+                            <ul class="highlights" data-lang-en>
+                              {role.highlights.en.map((item) => (
+                                <li>{item}</li>
+                              ))}
+                            </ul>
+                            <ul class="highlights" data-lang-es>
+                              {role.highlights.es.map((item) => (
+                                <li>{item}</li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+
+                        <div class="role-tags">
+                          {role.tags.map((t) => (
+                            <span class="tech-chip mono">{t}</span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+  const cards = document.querySelectorAll<HTMLElement>('.timeline-item');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter || 'all';
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+      cards.forEach((card) => {
+        const cats = (card.dataset.categories || '').split(' ');
+        const roles = card.querySelectorAll<HTMLElement>('.role-block');
+
+        if (filter === 'all') {
+          card.style.display = '';
+          card.classList.add('is-visible');
+          roles.forEach((r) => (r.style.display = ''));
+          return;
+        }
+
+        const matchesCompany = cats.includes(filter);
+        card.style.display = matchesCompany ? '' : 'none';
+        if (matchesCompany) {
+          card.classList.add('is-visible');
+        }
+
+        roles.forEach((r) => {
+          const rCat = r.dataset.roleCategory || '';
+          r.style.display = rCat === filter ? '' : 'none';
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-pill {
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--text);
+    border-color: var(--border-accent);
+  }
+
+  .filter-pill.is-active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    padding-left: 1.75rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2), transparent);
+    opacity: 0.45;
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-marker {
+    position: absolute;
+    left: -1.75rem;
+    top: 1.45rem;
+    width: 1rem;
+    height: 1rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .marker-dot {
+    width: 0.72rem;
+    height: 0.72rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-glow);
+  }
+
+  .exp-card {
+    padding: 1.5rem;
+  }
+
+  .company-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .company-name {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .roles-stack {
+    display: grid;
+    gap: 1.35rem;
+  }
+
+  .role-block + .role-block {
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .role-title {
+    margin: 0;
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .role-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .highlights {
+    margin: 0.85rem 0 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.42rem;
+    color: var(--text-soft);
+    font-size: 0.93rem;
+  }
+
+  .role-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+
+  .tech-chip {
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+
+  @media (max-width: 600px) {
+    .timeline {
+      padding-left: 1.25rem;
+    }
+
+    .timeline::before {
+      left: 0.28rem;
+    }
+
+    .timeline-marker {
+      left: -1.33rem;
+    }
+
+    .exp-card {
+      padding: 1.15rem;
+    }
+  }
+</style>

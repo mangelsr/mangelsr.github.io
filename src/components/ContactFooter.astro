@@ -1,0 +1,149 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+---
+
+<section id="contact" class="section contact-section">
+  <div class="container">
+    <div class="glass-card contact-card reveal">
+      <div class="contact-copy">
+        <span class="section-index">04 /</span>
+        <h2 class="contact-title">
+          <BiText text={{ en: "Let's build something together", es: 'Construyamos algo juntos' }} />
+        </h2>
+        <p class="contact-desc">
+          <BiText
+            text={{
+              en: 'Open to discussing challenging engineering problems, architecture, frontend & fullstack opportunities, or open-source collaborations.',
+              es: 'Abierto a conversar sobre retos de ingeniería, arquitectura, oportunidades frontend y fullstack o colaboraciones open-source.',
+            }}
+          />
+        </p>
+      </div>
+
+      <div class="contact-actions no-print">
+        <a href={`mailto:${profile.email}`} class="btn btn-primary">
+          <Icon name="mail" size={17} />
+          {profile.email}
+        </a>
+        <button type="button" id="copy-email-btn" class="btn" data-email={profile.email}>
+          <span class="copy-icon"><Icon name="copy" size={16} /></span>
+          <span class="check-icon" hidden><Icon name="check" size={16} /></span>
+          <span class="copy-text">
+            <BiText text={{ en: 'Copy email', es: 'Copiar correo' }} />
+          </span>
+          <span class="copied-text" hidden>
+            <BiText text={{ en: 'Copied!', es: '¡Copiado!' }} />
+          </span>
+        </button>
+        <a
+          href={profile.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn"
+        >
+          <Icon name="linkedin" size={17} />
+          LinkedIn
+        </a>
+        <a
+          href={profile.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn"
+        >
+          <Icon name="github" size={17} />
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>© {new Date().getFullYear()} {profile.name}</span>
+      <span class="mono footer-tech">
+        <BiText
+          text={{
+            en: 'Built with Astro + Three.js',
+            es: 'Hecho con Astro + Three.js',
+          }}
+        />
+      </span>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const copyBtn = document.getElementById('copy-email-btn');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.getAttribute('data-email');
+    if (!email || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(email);
+      const copyIcon = copyBtn.querySelector('.copy-icon');
+      const checkIcon = copyBtn.querySelector('.check-icon');
+      const copyText = copyBtn.querySelector('.copy-text');
+      const copiedText = copyBtn.querySelector('.copied-text');
+
+      copyIcon?.setAttribute('hidden', '');
+      copyText?.setAttribute('hidden', '');
+      checkIcon?.removeAttribute('hidden');
+      copiedText?.removeAttribute('hidden');
+
+      window.setTimeout(() => {
+        checkIcon?.setAttribute('hidden', '');
+        copiedText?.setAttribute('hidden', '');
+        copyIcon?.removeAttribute('hidden');
+        copyText?.removeAttribute('hidden');
+      }, 2200);
+    } catch {}
+  });
+</script>
+
+<style>
+  .contact-section {
+    padding-bottom: 2.5rem;
+  }
+
+  .contact-card {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .contact-title {
+    margin: 0.35rem 0 0.6rem;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .contact-desc {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--text-soft);
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .footer-tech {
+    font-size: 0.78rem;
+  }
+</style>

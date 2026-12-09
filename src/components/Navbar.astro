@@ -1,0 +1,327 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+const navLinks = [
+  { href: '#about', label: { en: 'About', es: 'Perfil' } },
+  { href: '#experience', label: { en: 'Experience', es: 'Experiencia' } },
+  { href: '#skills', label: { en: 'Skills', es: 'Habilidades' } },
+  { href: '#education', label: { en: 'Education', es: 'Educación' } },
+  { href: '#contact', label: { en: 'Contact', es: 'Contacto' } },
+];
+---
+
+<header class="navbar-wrap no-print">
+  <nav class="navbar container glass-card" aria-label="Primary navigation">
+    <a href="#top" class="brand">
+      <span class="brand-mark mono">MS</span>
+      <span class="brand-name">{profile.name}</span>
+    </a>
+
+    <ul class="nav-links" id="nav-links">
+      {
+        navLinks.map((item) => (
+          <li>
+            <a href={item.href}>
+              <BiText text={item.label} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="nav-controls">
+      <button
+        type="button"
+        id="lang-toggle"
+        class="ctrl-btn mono"
+        aria-label="Toggle language"
+        title="Switch English / Español"
+      >
+        <Icon name="globe" size={15} />
+        <span data-lang-en>ES</span>
+        <span data-lang-es>EN</span>
+      </button>
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="ctrl-btn"
+        aria-label="Toggle color theme"
+        title="Toggle Dark / Light mode"
+      >
+        <span class="icon-sun"><Icon name="sun" size={16} /></span>
+        <span class="icon-moon"><Icon name="moon" size={16} /></span>
+      </button>
+
+      <button
+        type="button"
+        id="print-btn"
+        class="ctrl-btn ctrl-print"
+        aria-label="Print or save CV as PDF"
+        title="Print / Save PDF"
+      >
+        <Icon name="printer" size={15} />
+        <span class="print-label">PDF</span>
+      </button>
+
+      <button
+        type="button"
+        id="menu-toggle"
+        class="ctrl-btn menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="burger" aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-drawer" class="mobile-drawer container glass-card" hidden>
+    <ul>
+      {
+        navLinks.map((item) => (
+          <li>
+            <a href={item.href} class="mobile-link">
+              <BiText text={item.label} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<script>
+  const langBtn = document.getElementById('lang-toggle');
+  const themeBtn = document.getElementById('theme-toggle');
+  const printBtn = document.getElementById('print-btn');
+  const menuBtn = document.getElementById('menu-toggle');
+  const drawer = document.getElementById('mobile-drawer');
+
+  langBtn?.addEventListener('click', () => {
+    const current = document.documentElement.dataset.lang === 'es' ? 'es' : 'en';
+    const next = current === 'en' ? 'es' : 'en';
+    document.documentElement.dataset.lang = next;
+    document.documentElement.lang = next;
+    try {
+      localStorage.setItem('portfolio-lang', next);
+    } catch {}
+  });
+
+  themeBtn?.addEventListener('click', () => {
+    const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('portfolio-theme', next);
+    } catch {}
+  });
+
+  printBtn?.addEventListener('click', () => {
+    window.print();
+  });
+
+  menuBtn?.addEventListener('click', () => {
+    if (!drawer) return;
+    const isOpen = !drawer.hasAttribute('hidden');
+    if (isOpen) {
+      drawer.setAttribute('hidden', '');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    } else {
+      drawer.removeAttribute('hidden');
+      menuBtn.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  drawer?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      drawer.setAttribute('hidden', '');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+
+<style>
+  .navbar-wrap {
+    position: sticky;
+    top: 0.85rem;
+    z-index: 40;
+    padding-top: 0.85rem;
+  }
+
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 1rem;
+    border-radius: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .brand-name {
+    font-size: 0.96rem;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-links a {
+    display: inline-block;
+    padding: 0.42rem 0.78rem;
+    border-radius: 0.6rem;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--text);
+    background: var(--pill-bg);
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 2.15rem;
+    padding-inline: 0.65rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--border);
+    background: var(--surface-strong);
+    color: var(--text-soft);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--border-accent);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  :global(:root[data-theme='dark']) .icon-moon {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .icon-sun {
+    display: none;
+  }
+
+  .menu-btn {
+    display: none;
+    width: 2.15rem;
+    padding: 0;
+  }
+
+  .burger {
+    position: relative;
+    width: 15px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+
+  .burger::before,
+  .burger::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 15px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+
+  .burger::before {
+    top: -5px;
+  }
+
+  .burger::after {
+    top: 5px;
+  }
+
+  .mobile-drawer {
+    margin-top: 0.5rem;
+    padding: 0.65rem;
+  }
+
+  .mobile-drawer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .mobile-link {
+    display: block;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.65rem;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .mobile-link:hover {
+    background: var(--pill-bg);
+  }
+
+  @media (max-width: 820px) {
+    .nav-links {
+      display: none;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .brand-name,
+    .print-label {
+      display: none;
+    }
+  }
+</style>

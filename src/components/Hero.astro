@@ -1,0 +1,298 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+---
+
+<section id="about" class="hero section">
+  <div class="container hero-grid">
+    <div class="hero-main">
+      <div class="status-pill reveal is-visible">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <BiText text={profile.availability} />
+      </div>
+
+      <h1 class="hero-name reveal is-visible">
+        {profile.name}
+      </h1>
+
+      <p class="hero-headline gradient-text reveal is-visible">
+        <BiText text={profile.headline} />
+      </p>
+
+      <p class="hero-summary reveal is-visible">
+        <BiText text={profile.summary} />
+      </p>
+
+      <div class="hero-meta reveal is-visible">
+        <span class="meta-item">
+          <Icon name="map-pin" size={16} />
+          {profile.location}
+        </span>
+        <span class="meta-item">
+          <Icon name="mail" size={16} />
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </span>
+      </div>
+
+      <div class="hero-actions reveal is-visible no-print">
+        <a href={`mailto:${profile.email}`} class="btn btn-primary">
+          <Icon name="mail" size={17} />
+          <BiText text={{ en: 'Get in touch', es: 'Contáctame' }} />
+        </a>
+        <a
+          href={profile.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn"
+        >
+          <Icon name="linkedin" size={17} />
+          LinkedIn
+          <Icon name="external" size={14} />
+        </a>
+        <a
+          href={profile.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn"
+        >
+          <Icon name="github" size={17} />
+          GitHub
+          <Icon name="external" size={14} />
+        </a>
+      </div>
+    </div>
+
+    <aside class="hero-aside glass-card reveal is-visible">
+      <div class="profile-head">
+        <img
+          src={profile.avatar}
+          alt={profile.name}
+          width="84"
+          height="84"
+          class="avatar"
+          loading="eager"
+        />
+        <div>
+          <span class="mono role-label">
+            <BiText text={{ en: 'CURRENT ROLE', es: 'ROL ACTUAL' }} />
+          </span>
+          <h2 class="aside-title">SoFi Tech Solutions</h2>
+          <p class="aside-sub">Senior Software Engineer</p>
+        </div>
+      </div>
+
+      <div class="top-skills-box">
+        <span class="mono box-label">
+          <BiText text={{ en: 'TOP SKILLS', es: 'TOP SKILLS' }} />
+        </span>
+        <div class="top-skills-list">
+          {profile.topSkills.map((skill) => <span class="tag">{skill}</span>)}
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        {
+          profile.stats.map((stat) => (
+            <div class="stat-item">
+              <div class="stat-value mono">{stat.value}</div>
+              <div class="stat-label">
+                <BiText text={stat.label} />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(2.5rem, 6vw, 4.75rem);
+    padding-bottom: 3.5rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--pill-text);
+    background: var(--pill-bg);
+    border: 1px solid var(--border-accent);
+    margin-bottom: 1.15rem;
+  }
+
+  .pulse-dot {
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+    animation: pulse 2.2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.18);
+      opacity: 0.72;
+    }
+  }
+
+  .hero-name {
+    margin: 0;
+    font-size: clamp(2.5rem, 5.5vw, 4.15rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .hero-headline {
+    margin: 0.75rem 0 1.25rem;
+    font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .hero-summary {
+    margin: 0 0 1.35rem;
+    max-width: 60ch;
+    color: var(--text-soft);
+    font-size: 1.03rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.15rem;
+    margin-bottom: 1.6rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .meta-item a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .meta-item a:hover {
+    color: var(--accent);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-aside {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .profile-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 1rem;
+    object-fit: cover;
+    border: 2px solid var(--border-accent);
+    box-shadow: 0 8px 24px -8px var(--accent-glow);
+    flex-shrink: 0;
+  }
+
+  .role-label,
+  .box-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .aside-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+
+  .aside-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .top-skills-box {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .top-skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.45rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .stat-value {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
