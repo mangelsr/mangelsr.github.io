@@ -406,14 +406,6 @@ export const profile: Profile = {
       },
       period: { en: 'May 2015 - November 2020', es: 'Mayo 2015 - Noviembre 2020' },
     },
-    {
-      institution: 'Centro de Estudios Espiritu Santo',
-      degree: {
-        en: 'High School Diploma, Informatics',
-        es: 'Bachillerato en Informática',
-      },
-      period: { en: '2004 - 2015', es: '2004 - 2015' },
-    },
   ],
   certifications: [
     {
