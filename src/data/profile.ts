@@ -165,10 +165,16 @@ export const profile: Profile = {
           period: { en: 'March 2026 - May 2026', es: 'Marzo 2026 - Mayo 2026' },
           duration: { en: '3 months', es: '3 meses' },
           highlights: {
-            en: [],
-            es: [],
+            en: [
+              'Developed features for a banking-sector application built on an Angular microfrontend architecture.',
+              'Integrated frontend modules with backend microservices for reliable data consumption and display.',
+            ],
+            es: [
+              'Desarrollé funcionalidades para una aplicación del sector bancario basada en una arquitectura de microfrontends en Angular.',
+              'Integré los módulos frontend con microservicios para el consumo y visualización confiable de datos.',
+            ],
           },
-          tags: ['Frontend', 'TypeScript'],
+          tags: ['Angular', 'Microfrontends', 'Microservices', 'TypeScript'],
         },
         {
           title: { en: 'Backend Engineer', es: 'Backend Engineer' },
