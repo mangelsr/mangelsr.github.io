@@ -45,14 +45,13 @@ export interface Profile {
   website: string;
   linkedin: string;
   github: string;
-  avatar: string;
   summary: LocalizedText;
   stats: { value: string; label: LocalizedText }[];
   topSkills: string[];
   skillGroups: SkillGroup[];
   experience: CompanyExperience[];
   education: EducationEntry[];
-  certifications: string[];
+  certifications: LocalizedText[];
   interests: { en: string[]; es: string[] };
 }
 
@@ -76,7 +75,6 @@ export const profile: Profile = {
   website: 'https://mangelsr.github.io/',
   linkedin: 'https://www.linkedin.com/in/mangelsr25',
   github: 'https://github.com/mangelsr',
-  avatar: '/profile.jpg',
   summary: {
     en: 'My career objective is to develop my skills as a software developer, focusing in frontend area, I like to face new challenges and I consider me as passionate of new technologies and an open-source enthusiast.',
     es: 'Mi objetivo profesional es seguir desarrollando mis habilidades como desarrollador de software, con foco en el área frontend; me gusta enfrentar nuevos retos y me considero un apasionado por las nuevas tecnologías y entusiasta del código abierto.',
@@ -146,10 +144,12 @@ export const profile: Profile = {
           location: 'Guayaquil',
           highlights: {
             en: [
-              'Fullstack Developer working across Next.js, TypeScript, Auth0, and FastAPI to deliver modern web applications.',
+              'Architect and deliver fullstack web features using Next.js, TypeScript, and FastAPI, bridging type-safe interfaces with high-performance Python APIs.',
+              'Implement secure authentication and access-control workflows powered by Auth0.',
             ],
             es: [
-              'Desarrollador Fullstack trabajando con Next.js, TypeScript, Auth0 y FastAPI para construir aplicaciones web modernas.',
+              'Diseño y desarrollo funcionalidades fullstack con Next.js, TypeScript y FastAPI, conectando interfaces tipadas con APIs en Python de alto rendimiento.',
+              'Implemento flujos seguros de autenticación y control de acceso mediante Auth0.',
             ],
           },
           tags: ['Next.js', 'TypeScript', 'FastAPI', 'Auth0'],
@@ -177,18 +177,18 @@ export const profile: Profile = {
           location: 'Guayaquil',
           highlights: {
             en: [
-              'Maintained and modernized backend solutions by progressively upgrading outdated frameworks, libraries, and programming languages to ensure compatibility and security.',
-              'Developed and deployed new features for the product using Angular for frontend functionality and Django for backend services.',
-              'Migrated an internal Windows Forms application to a web-based solution using React, enhancing accessibility and user experience.',
-              'Leveraged AWS services such as Lambda, EC2, and RDS to optimize application scalability and reliability.',
-              'Implemented messaging solutions with RabbitMQ, ensuring efficient communication between system components.',
+              'Modernized legacy backend services through incremental upgrades of frameworks, runtimes, and dependencies, strengthening security posture and maintainability.',
+              'Built and shipped end-to-end product capabilities combining Django backend services with Angular frontend modules.',
+              'Re-engineered an internal Windows Forms desktop tool into a React web application, expanding accessibility and streamlining daily workflows.',
+              'Scaled cloud workloads across AWS (Lambda, EC2, RDS) to improve service reliability, throughput, and operational resilience.',
+              'Designed asynchronous messaging pipelines with RabbitMQ to decouple distributed system components.',
             ],
             es: [
-              'Mantuve y modernicé soluciones backend actualizando progresivamente frameworks, librerías y lenguajes para garantizar compatibilidad y seguridad.',
-              'Desarrollé y desplegué nuevas funcionalidades usando Angular en el frontend y Django para servicios backend.',
-              'Migré una aplicación interna de Windows Forms a una solución web con React, mejorando la accesibilidad y experiencia de usuario.',
-              'Utilicé servicios de AWS como Lambda, EC2 y RDS para optimizar la escalabilidad y fiabilidad de la aplicación.',
-              'Implementé soluciones de mensajería con RabbitMQ, asegurando comunicación eficiente entre componentes del sistema.',
+              'Modernicé servicios backend heredados mediante actualizaciones progresivas de frameworks, librerías y lenguajes, reforzando la seguridad y mantenibilidad.',
+              'Desarrollé y desplegué nuevas funcionalidades de producto combinando servicios en Django con módulos frontend en Angular.',
+              'Migré una aplicación interna de Windows Forms a una plataforma web en React, mejorando la accesibilidad y los flujos de trabajo diarios.',
+              'Escalé cargas de trabajo en AWS (Lambda, EC2 y RDS) para optimizar la disponibilidad, fiabilidad y rendimiento del sistema.',
+              'Implementé arquitecturas de mensajería asíncrona con RabbitMQ para desacoplar componentes distribuidos.',
             ],
           },
           tags: ['Django', 'Angular', 'React', 'AWS', 'RabbitMQ'],
@@ -200,18 +200,18 @@ export const profile: Profile = {
           location: 'Guayaquil',
           highlights: {
             en: [
-              'Designed and developed a Flutter application for migration projects, ensuring a seamless and responsive user experience.',
-              'Integrated the application with a local server using web sockets, enabling real-time communication and data synchronization.',
-              'Implemented Bloc for state management, ensuring efficient and scalable handling of application states.',
-              'Connected the application to hardware components, including cameras, Wi-Fi, and audio devices, ensuring smooth functionality and integration.',
-              'Maintained a clean and modular codebase, adhering to best practices and quality standards to ensure long-term maintainability.',
+              'Architected and built a cross-platform Flutter application for migration workflows, delivering smooth, responsive mobile interactions.',
+              'Implemented real-time bidirectional synchronization with a local server over WebSockets.',
+              'Structured predictable, scalable application state management using the BLoC pattern.',
+              'Integrated native device hardware—including cameras, Wi-Fi, and audio peripherals—directly into core operational flows.',
+              'Enforced clean, modular architecture and engineering standards to keep the codebase maintainable as features grew.',
             ],
             es: [
-              'Diseñé y desarrollé una aplicación Flutter para proyectos de migración, garantizando una experiencia fluida y responsiva.',
-              'Integré la aplicación con un servidor local mediante WebSockets para comunicación y sincronización de datos en tiempo real.',
-              'Implementé Bloc para la gestión de estado, asegurando un manejo eficiente y escalable de la aplicación.',
-              'Conecté la aplicación con componentes de hardware como cámaras, Wi-Fi y dispositivos de audio.',
-              'Mantuve una base de código limpia y modular siguiendo buenas prácticas y estándares de calidad.',
+              'Diseñé y construí una aplicación multiplataforma en Flutter para proyectos de migración con una experiencia móvil fluida y responsiva.',
+              'Implementé sincronización bidireccional en tiempo real con un servidor local mediante WebSockets.',
+              'Estructuré la gestión de estado de forma predecible y escalable utilizando el patrón BLoC.',
+              'Integré capacidades nativas de hardware —cámaras, Wi-Fi y dispositivos de audio— dentro de los flujos operativos de la aplicación.',
+              'Mantuve una arquitectura modular y limpia bajo estándares de calidad para facilitar la evolución del código.',
             ],
           },
           tags: ['Flutter', 'Dart', 'Bloc', 'WebSockets', 'Hardware'],
@@ -228,18 +228,18 @@ export const profile: Profile = {
           location: 'Guayaquil, Guayas, Ecuador',
           highlights: {
             en: [
-              'Resolved critical issues in production systems, ensuring high availability and reliability for business operations.',
-              'Designed and developed new features, enhancing system functionality and user experience across multiple applications.',
-              'Built new systems from scratch, leveraging PHP for backend development, React for frontend interfaces, and Python (Django, Flask) for rapid prototyping and deployment.',
-              'Implemented and optimized databases using MySQL and PostgreSQL, ensuring efficient data storage and retrieval.',
-              'Collaborated in an Agile environment, utilizing Git for version control and following best practices in Linux-based development workflows.',
+              'Diagnosed and resolved high-priority production incidents to protect uptime and business continuity.',
+              'Built new web systems from the ground up using PHP and Python (Django, Flask) on the backend alongside React user interfaces.',
+              'Designed, extended, and maintained core features across multiple business applications to improve usability and capability.',
+              'Modeled and tuned relational databases in MySQL and PostgreSQL for faster queries and reliable data integrity.',
+              'Delivered iterative releases in an Agile Linux environment using Git-based engineering workflows.',
             ],
             es: [
-              'Resolví incidencias críticas en sistemas productivos, garantizando alta disponibilidad y continuidad operativa.',
-              'Diseñé y desarrollé nuevas funcionalidades mejorando la experiencia de usuario en múltiples aplicaciones.',
-              'Construí sistemas desde cero utilizando PHP en backend, React en frontend y Python (Django, Flask) para prototipado y despliegue rápido.',
-              'Implementé y optimicé bases de datos en MySQL y PostgreSQL.',
-              'Colaboré en entornos ágiles usando Git y flujos de desarrollo en Linux.',
+              'Diagnostiqué y resolví incidencias críticas en producción para garantizar la continuidad operativa y alta disponibilidad.',
+              'Construí nuevos sistemas desde cero combinando PHP y Python (Django, Flask) en el backend con interfaces en React.',
+              'Diseñé y evolucioné funcionalidades clave en múltiples aplicaciones para optimizar su usabilidad y alcance.',
+              'Modelé y optimicé bases de datos relacionales en MySQL y PostgreSQL para mejorar tiempos de consulta e integridad de datos.',
+              'Entregué iteraciones continuas en equipos ágiles bajo entornos Linux y flujos de trabajo con Git.',
             ],
           },
           tags: ['PHP', 'React', 'Django', 'Flask', 'MySQL', 'PostgreSQL'],
@@ -257,17 +257,16 @@ export const profile: Profile = {
           location: 'Guayaquil, Guayas, Ecuador',
           highlights: {
             en: [
-              'Spearheaded the migration of the academic control system from Symfony 2 to Symfony 4, enhancing maintainability and adding advanced reporting features.',
-              'Developed and deployed the PC Control system, a remote administration tool for computer labs, focusing on the frontend with React and Redux.js and the backend using Lagom, a Scala-based microservices framework.',
-              'Collaborated with cross-functional teams to ensure seamless system updates and deployments, optimizing performance and user experience.',
-              'Utilized Git for version control and PostgreSQL for database management, ensuring data integrity and streamlined development processes.',
-              'Delivered high-quality software adhering to best practices in PHP, JavaScript, and Linux environments.',
+              "Led the migration of ESPOL's academic control system from Symfony 2 to Symfony 4, modernizing the codebase and introducing advanced reporting.",
+              'Built and deployed PC Control, a remote computer-lab administration platform powered by a React/Redux.js frontend and Scala Lagom microservices.',
+              'Partnered with cross-functional teams to coordinate seamless production rollouts, performance tuning, and UX improvements.',
+              'Managed PostgreSQL schemas and Linux deployments alongside disciplined PHP and JavaScript development practices.',
             ],
             es: [
-              'Lideré la migración del sistema de control académico de Symfony 2 a Symfony 4, mejorando su mantenibilidad y añadiendo reportes avanzados.',
-              'Desarrollé y desplegué el sistema PC Control para administración remota de laboratorios con React y Redux.js en frontend y microservicios en Scala (Lagom) en backend.',
-              'Colaboré con equipos multidisciplinarios para actualizaciones y despliegues continuos.',
-              'Gestioné bases de datos en PostgreSQL y control de versiones con Git en entornos Linux.',
+              'Lideré la migración del sistema de control académico de Symfony 2 a Symfony 4, modernizando la base de código e incorporando reportes avanzados.',
+              'Desarrollé y desplegué PC Control, una plataforma de administración remota de laboratorios con React y Redux.js en frontend y microservicios en Scala (Lagom).',
+              'Colaboré con equipos multidisciplinarios para coordinar despliegues continuos, mejoras de rendimiento y experiencia de usuario.',
+              'Administré esquemas en PostgreSQL y despliegues en Linux siguiendo buenas prácticas en PHP, JavaScript y Git.',
             ],
           },
           tags: ['Symfony 4', 'React', 'Redux.js', 'Scala / Lagom', 'PostgreSQL'],
@@ -284,15 +283,14 @@ export const profile: Profile = {
           location: 'Santiago, Santiago Metropolitan, Chile',
           highlights: {
             en: [
-              'Developed robust insurance-selling software using ASP.NET Core and Angular, leveraging the ASP Boilerplate framework for enterprise-level functionality.',
-              'Designed and implemented modular front-end components with Angular, HTML, and CSS, ensuring a seamless user experience.',
-              'Wrote efficient backend logic in C# and .NET Framework, integrating with SQL databases to handle complex data requirements.',
-              'Utilized Git for version control, maintaining high code quality and facilitating effective team collaboration.',
+              'Engineered enterprise insurance-sales software on ASP.NET Core and Angular using the ASP Boilerplate framework.',
+              'Built reusable, modular Angular UI components backed by clean HTML and CSS layouts.',
+              'Implemented server-side business logic in C# and .NET Framework integrated with SQL databases for complex policy and sales workflows.',
             ],
             es: [
-              'Desarrollé software de venta de seguros con ASP.NET Core y Angular sobre el framework ASP Boilerplate.',
-              'Implementé componentes frontend modulares con Angular, HTML y CSS.',
-              'Escribí lógica backend en C# y .NET Framework integrada con bases de datos SQL.',
+              'Desarrollé software empresarial de venta de seguros con ASP.NET Core y Angular sobre la arquitectura de ASP Boilerplate.',
+              'Construí componentes modulares y reutilizables en Angular con HTML y CSS enfocados en la experiencia de usuario.',
+              'Implementé lógica de negocio en C# y .NET Framework integrada con bases de datos SQL para flujos complejos de pólizas y ventas.',
             ],
           },
           tags: ['ASP.NET Core', 'Angular', 'C#', 'SQL'],
@@ -309,14 +307,12 @@ export const profile: Profile = {
           location: 'Guayaquil, Guayas, Ecuador',
           highlights: {
             en: [
-              'Contributed to the development of Flit, a heavy transport platform, by building a responsive web application using Angular.',
-              'Designed and implemented user-friendly front-end components with HTML and CSS, ensuring compatibility across devices.',
-              'Collaborated with the development team to enhance application features, optimizing workflows for platform users.',
-              'Leveraged Git for version control, ensuring code quality and streamlined team collaboration.',
+              'Contributed to Flit, a heavy-transport logistics platform, by building responsive Angular web views and interactive workflows.',
+              'Crafted cross-device HTML and CSS UI components in close collaboration with the product engineering team.',
             ],
             es: [
-              'Contribuí al desarrollo de Flit, una plataforma de transporte pesado, construyendo la aplicación web responsiva en Angular.',
-              'Diseñé componentes frontend con HTML y CSS optimizados para distintos dispositivos.',
+              'Contribuí al desarrollo de Flit, plataforma logística de transporte pesado, construyendo vistas web responsivas y flujos interactivos en Angular.',
+              'Implementé componentes de interfaz adaptables a distintos dispositivos con HTML y CSS junto al equipo de ingeniería.',
             ],
           },
           tags: ['Angular', 'HTML5', 'CSS3', 'Git'],
@@ -333,14 +329,12 @@ export const profile: Profile = {
           location: 'Guayaquil, Guayas, Ecuador',
           highlights: {
             en: [
-              'Developed a dashboard application for security guards using Angular and Electron, providing a seamless interface for access control.',
-              'Built responsive and intuitive front-end components with HTML, CSS, and Angular, improving user experience.',
-              'Integrated features into the dashboard, leveraging Python for backend data processing and ensuring robust performance.',
-              'Utilized Git for version control, enabling efficient collaboration and streamlined code management.',
+              'Built a desktop access-control dashboard for security guards using Angular and Electron.',
+              'Connected intuitive Angular, HTML, and CSS views with Python backend scripts for reliable operational data processing.',
             ],
             es: [
-              'Desarrollé una aplicación de escritorio para guardias de seguridad usando Angular y Electron para control de acceso.',
-              'Integré funcionalidades de procesamiento de datos en Python.',
+              'Desarrollé una aplicación de escritorio para guardias de seguridad con Angular y Electron enfocada en el control de acceso.',
+              'Integré vistas en Angular, HTML y CSS con scripts de Python en el backend para el procesamiento confiable de datos.',
             ],
           },
           tags: ['Angular', 'Electron', 'Python', 'Git'],
@@ -359,14 +353,12 @@ export const profile: Profile = {
           location: 'Guayaquil, Guayas, Ecuador',
           highlights: {
             en: [
-              'Supported the migration of the academic system for ESPOL students, enhancing efficiency and data integrity.',
-              'Gained hands-on experience with .NET technologies, C#, and the MVC framework in Visual Studio, contributing to a modernized codebase.',
-              'Developed and maintained front-end components using HTML, CSS, and JavaScript, ensuring responsive and user-friendly designs.',
-              'Collaborated in web development tasks with ASP.NET, delivering high-quality solutions within tight deadlines.',
+              "Supported the migration of ESPOL's student academic system, improving operational efficiency and data consistency.",
+              'Contributed to the modernized codebase using C#, .NET MVC, and ASP.NET in Visual Studio alongside responsive HTML, CSS, and JavaScript interfaces.',
             ],
             es: [
-              'Apoyé la migración del sistema académico para estudiantes de ESPOL con .NET, C# y MVC en Visual Studio.',
-              'Desarrollé y mantuve componentes frontend con HTML, CSS y JavaScript junto con ASP.NET.',
+              'Apoyé la migración del sistema académico estudiantil de ESPOL, mejorando la eficiencia operativa y la consistencia de datos.',
+              'Contribuí a la modernización del código con C#, .NET MVC y ASP.NET en Visual Studio junto con interfaces en HTML, CSS y JavaScript.',
             ],
           },
           tags: ['ASP.NET', 'C#', 'MVC', 'JavaScript'],
@@ -378,14 +370,12 @@ export const profile: Profile = {
           location: 'Guayaquil, Guayas, Ecuador',
           highlights: {
             en: [
-              'Contributed to the development of the new faculty academic control system using PHP and the Symfony framework.',
-              'Enhanced system features by implementing modular and scalable code, improving system maintainability.',
-              'Created dynamic front-end interfaces with JavaScript, CSS, and HTML, streamlining user workflows.',
-              'Assisted in ensuring cross-browser compatibility and adherence to web development best practices.',
+              'Collaborated on the next-generation faculty academic control system using PHP and the Symfony framework.',
+              'Delivered modular backend enhancements and dynamic JavaScript, HTML, and CSS interfaces with cross-browser compatibility.',
             ],
             es: [
-              'Colaboré en el desarrollo del nuevo sistema de control académico de la facultad usando PHP y Symfony.',
-              'Creé interfaces dinámicas con JavaScript, CSS y HTML asegurando compatibilidad entre navegadores.',
+              'Colaboré en la nueva versión del sistema de control académico de la facultad con PHP y Symfony.',
+              'Implementé mejoras modulares en backend e interfaces dinámicas en JavaScript, HTML y CSS con compatibilidad entre navegadores.',
             ],
           },
           tags: ['PHP', 'Symfony', 'JavaScript', 'HTML/CSS'],
@@ -420,11 +410,26 @@ export const profile: Profile = {
     },
   ],
   certifications: [
-    'Curso de Unit Testing con Jest en React',
-    'Diplomado en Liderazgo y Gestión del Talento Humano',
-    'Curso de Closures y Scope en JavaScript',
-    'Curso de Game Maker Studio 2: Introducción a Creación de Videojuegos',
-    'Curso de Game Maker Studio 2: Interacción y Ataque de los Personajes',
+    {
+      en: 'Unit Testing with Jest in React',
+      es: 'Curso de Unit Testing con Jest en React',
+    },
+    {
+      en: 'Diploma in Leadership and Human Talent Management',
+      es: 'Diplomado en Liderazgo y Gestión del Talento Humano',
+    },
+    {
+      en: 'Closures and Scope in JavaScript',
+      es: 'Curso de Closures y Scope en JavaScript',
+    },
+    {
+      en: 'Game Maker Studio 2: Introduction to Video Game Development',
+      es: 'Curso de Game Maker Studio 2: Introducción a Creación de Videojuegos',
+    },
+    {
+      en: 'Game Maker Studio 2: Character Interaction and Attack',
+      es: 'Curso de Game Maker Studio 2: Interacción y Ataque de los Personajes',
+    },
   ],
   interests: {
     en: [

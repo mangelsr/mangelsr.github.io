@@ -40,8 +40,8 @@ const navLinks = [
         title="Switch English / Español"
       >
         <Icon name="globe" size={15} />
-        <span data-lang-en>ES</span>
-        <span data-lang-es>EN</span>
+        <span data-lang-en>EN</span>
+        <span data-lang-es>ES</span>
       </button>
 
       <button
@@ -53,17 +53,6 @@ const navLinks = [
       >
         <span class="icon-sun"><Icon name="sun" size={16} /></span>
         <span class="icon-moon"><Icon name="moon" size={16} /></span>
-      </button>
-
-      <button
-        type="button"
-        id="print-btn"
-        class="ctrl-btn ctrl-print"
-        aria-label="Print or save CV as PDF"
-        title="Print / Save PDF"
-      >
-        <Icon name="printer" size={15} />
-        <span class="print-label">PDF</span>
       </button>
 
       <button
@@ -97,7 +86,6 @@ const navLinks = [
 <script>
   const langBtn = document.getElementById('lang-toggle');
   const themeBtn = document.getElementById('theme-toggle');
-  const printBtn = document.getElementById('print-btn');
   const menuBtn = document.getElementById('menu-toggle');
   const drawer = document.getElementById('mobile-drawer');
 
@@ -118,10 +106,6 @@ const navLinks = [
     try {
       localStorage.setItem('portfolio-theme', next);
     } catch {}
-  });
-
-  printBtn?.addEventListener('click', () => {
-    window.print();
   });
 
   menuBtn?.addEventListener('click', () => {
@@ -319,8 +303,7 @@ const navLinks = [
   }
 
   @media (max-width: 480px) {
-    .brand-name,
-    .print-label {
+    .brand-name {
       display: none;
     }
   }
