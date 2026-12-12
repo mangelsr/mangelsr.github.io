@@ -1,0 +1,28 @@
+---
+import ContactFooter from '../ContactFooter.astro';
+import EducationSection from '../EducationSection.astro';
+import ExperienceSection from '../ExperienceSection.astro';
+import Hero from '../Hero.astro';
+import Navbar from '../Navbar.astro';
+import SkillsSection from '../SkillsSection.astro';
+import Layout from '../../layouts/Layout.astro';
+import { DEFAULT_LANG, type Lang } from '../../utils/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
+---
+
+<Layout lang={lang} page="home">
+  <div id="top"></div>
+  <Navbar currentPage="home" lang={lang} />
+  <main>
+    <Hero lang={lang} />
+    <ExperienceSection lang={lang} />
+    <SkillsSection lang={lang} />
+    <EducationSection lang={lang} />
+    <ContactFooter lang={lang} />
+  </main>
+</Layout>

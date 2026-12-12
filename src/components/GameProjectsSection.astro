@@ -1,8 +1,13 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { archivePrototypes, gameProjects, type GameCategory } from '../data/gamedev';
-import type { LocalizedText } from '../data/profile';
+import { DEFAULT_LANG, t, type Lang } from '../utils/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
 
 const categoryCounts = gameProjects.reduce<Record<GameCategory, number>>(
   (acc, project) => {
@@ -14,15 +19,15 @@ const categoryCounts = gameProjects.reduce<Record<GameCategory, number>>(
 
 const filterOptions: {
   id: 'all' | GameCategory;
-  label: string | LocalizedText;
+  label: string;
   count: number;
 }[] = [
-  { id: 'all', label: { en: 'All', es: 'Todos' }, count: gameProjects.length },
+  { id: 'all', label: lang === 'es' ? 'Todos' : 'All', count: gameProjects.length },
   { id: 'unity', label: 'Unity', count: categoryCounts.unity },
   { id: 'godot', label: 'Godot 4', count: categoryCounts.godot },
   { id: 'flutter', label: 'Flutter & Flame', count: categoryCounts.flutter },
   { id: 'cpp', label: 'C++ / SFML', count: categoryCounts.cpp },
-  { id: 'tooling', label: { en: 'Tooling', es: 'Herramientas' }, count: categoryCounts.tooling },
+  { id: 'tooling', label: lang === 'es' ? 'Herramientas' : 'Tooling', count: categoryCounts.tooling },
 ];
 ---
 
@@ -31,14 +36,16 @@ const filterOptions: {
     <div class="section-header reveal">
       <span class="section-index">01 /</span>
       <h2 class="section-title">
-        <BiText text={{ en: 'Game Dev Projects', es: 'Proyectos de Game Dev' }} />
+        {lang === 'es' ? 'Proyectos de Game Dev' : 'Game Dev Projects'}
       </h2>
     </div>
 
     <div
       class="filter-bar reveal no-print"
-      role="tablist"
-      aria-label="Filter game projects by engine"
+      role="group"
+      aria-label={
+        lang === 'es' ? 'Filtrar proyectos de videojuegos por motor' : 'Filter game projects by engine'
+      }
     >
       {
         filterOptions.map((opt, idx) => (
@@ -46,17 +53,9 @@ const filterOptions: {
             type="button"
             class:list={['filter-pill', { 'is-active': idx === 0 }]}
             data-game-filter={opt.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
           >
-            {typeof opt.label === 'string' ? (
-              `${opt.label} (${opt.count})`
-            ) : (
-              <BiText
-                text={{
-                  en: `${opt.label.en} (${opt.count})`,
-                  es: `${opt.label.es} (${opt.count})`,
-                }}
-              />
-            )}
+            {`${opt.label} (${opt.count})`}
           </button>
         ))
       }
@@ -84,33 +83,24 @@ const filterOptions: {
               {project.playableUrl && (
                 <span class="live-pill mono">
                   <span class="live-dot" aria-hidden="true" />
-                  <BiText text={{ en: 'LIVE', es: 'JUGABLE' }} />
+                  <span>{lang === 'es' ? 'JUGABLE' : 'LIVE'}</span>
                 </span>
               )}
             </div>
 
             <h3 class="project-name">{project.name}</h3>
-            <p class="project-tagline">
-              <BiText text={project.tagline} />
-            </p>
-            <p class="project-desc">
-              <BiText text={project.description} />
-            </p>
+            <p class="project-tagline">{t(project.tagline, lang)}</p>
+            <p class="project-desc">{t(project.description, lang)}</p>
 
-            <ul class="project-highlights" data-lang-en>
-              {project.highlights.en.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-            <ul class="project-highlights" data-lang-es>
-              {project.highlights.es.map((item) => (
+            <ul class="project-highlights">
+              {project.highlights[lang].map((item) => (
                 <li>{item}</li>
               ))}
             </ul>
 
             <div class="project-tags">
-              {project.tags.map((t) => (
-                <span class="tech-chip mono">{t}</span>
+              {project.tags.map((tag) => (
+                <span class="tech-chip mono">{tag}</span>
               ))}
             </div>
 
@@ -123,7 +113,7 @@ const filterOptions: {
                   class="btn btn-primary btn-sm"
                 >
                   <Icon name="play" size={14} />
-                  <BiText text={project.playableLabel} />
+                  <span>{t(project.playableLabel, lang)}</span>
                   <Icon name="external" size={13} />
                 </a>
               )}
@@ -144,10 +134,12 @@ const filterOptions: {
                 class="btn btn-sm preview-3d-btn"
                 data-diorama={project.diorama}
                 data-repo={project.repo}
-                title="Inspect in Three.js 3D Stage"
+                title={
+                  lang === 'es' ? 'Inspeccionar en escena 3D Three.js' : 'Inspect in Three.js 3D Stage'
+                }
               >
                 <Icon name="cube" size={15} />
-                <BiText text={{ en: '3D Stage', es: 'Ver en 3D' }} />
+                <span>{lang === 'es' ? 'Ver en 3D' : '3D Stage'}</span>
               </button>
             </div>
           </article>
@@ -159,12 +151,13 @@ const filterOptions: {
       <div class="archive-head">
         <span class="mono archive-label">
           <Icon name="layers" size={15} />
-          <BiText
-            text={{
-              en: 'EARLY PROTOTYPES & ENGINE WARMUPS',
-              es: 'PROTOTIPOS INICIALES Y PRÁCTICAS',
-            }}
-          />
+          <span>
+            {
+              lang === 'es'
+                ? 'PROTOTIPOS INICIALES Y PRÁCTICAS'
+                : 'EARLY PROTOTYPES & ENGINE WARMUPS'
+            }
+          </span>
         </span>
       </div>
       <div class="archive-grid">
@@ -180,9 +173,7 @@ const filterOptions: {
                 <span class="archive-name">{item.name}</span>
                 <span class="mono archive-tech">{item.tech}</span>
               </div>
-              <p class="archive-note">
-                <BiText text={item.note} />
-              </p>
+              <p class="archive-note">{t(item.note, lang)}</p>
             </a>
           ))
         }
@@ -192,18 +183,22 @@ const filterOptions: {
 </section>
 
 <script>
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-game-filter]');
-  const projectCards = document.querySelectorAll<HTMLElement>('.project-card');
-  const previewButtons = document.querySelectorAll<HTMLButtonElement>('.preview-3d-btn');
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('#projects [data-game-filter]');
+  const projectCards = document.querySelectorAll<HTMLElement>('#projects .project-card');
+  const previewButtons = document.querySelectorAll<HTMLButtonElement>('#projects .preview-3d-btn');
 
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.gameFilter || 'all';
-      filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      filterButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
 
       projectCards.forEach((card) => {
         const matches = filter === 'all' || card.dataset.category === filter;
-        card.style.display = matches ? '' : 'none';
+        card.classList.toggle('is-filtered-out', !matches);
         if (matches) {
           card.classList.add('is-visible');
         }
@@ -226,36 +221,6 @@ const filterOptions: {
 </script>
 
 <style>
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-  }
-
-  .filter-pill {
-    padding: 0.45rem 0.95rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-muted);
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .filter-pill:hover {
-    color: var(--text);
-    border-color: var(--border-accent);
-  }
-
-  .filter-pill.is-active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    border-color: transparent;
-  }
-
   .projects-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -356,16 +321,6 @@ const filterOptions: {
     flex-wrap: wrap;
     gap: 0.38rem;
     margin-top: 0.25rem;
-  }
-
-  .tech-chip {
-    padding: 0.2rem 0.56rem;
-    border-radius: 0.45rem;
-    font-size: 0.73rem;
-    font-weight: 600;
-    background: var(--surface-strong);
-    border: 1px solid var(--border);
-    color: var(--text-soft);
   }
 
   .card-actions {

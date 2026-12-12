@@ -1,7 +1,13 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+import { DEFAULT_LANG, t, type Lang } from '../utils/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
 ---
 
 <section id="skills" class="section">
@@ -9,7 +15,7 @@ import { profile } from '../data/profile';
     <div class="section-header reveal">
       <span class="section-index">02 /</span>
       <h2 class="section-title">
-        <BiText text={{ en: 'Skills & Stack', es: 'Habilidades y Stack' }} />
+        {lang === 'es' ? 'Habilidades y Stack' : 'Skills & Stack'}
       </h2>
     </div>
 
@@ -19,7 +25,7 @@ import { profile } from '../data/profile';
           <div class="glass-card skill-card reveal">
             <h3 class="skill-category">
               <Icon name="sparkles" size={16} />
-              <BiText text={group.category} />
+              <span>{t(group.category, lang)}</span>
             </h3>
             <div class="skill-pills">
               {group.items.map((item) => (

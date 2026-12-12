@@ -1,13 +1,25 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+import {
+  DEFAULT_LANG,
+  getAlternateLang,
+  getLocalizedPath,
+  t,
+  type Lang,
+} from '../utils/i18n';
 
 interface Props {
   currentPage?: 'home' | 'gamedev';
+  lang?: Lang;
 }
 
-const { currentPage = 'home' } = Astro.props;
+const { currentPage = 'home', lang = DEFAULT_LANG } = Astro.props;
+
+const homePath = getLocalizedPath('home', lang);
+const gameDevPath = getLocalizedPath('gamedev', lang);
+const alternateLang = getAlternateLang(lang);
+const alternateHref = getLocalizedPath(currentPage, alternateLang);
 
 const homeLinks = [
   { href: '#about', label: { en: 'About', es: 'Perfil' } },
@@ -18,7 +30,7 @@ const homeLinks = [
 ];
 
 const gameDevLinks = [
-  { href: '/', label: { en: 'Portfolio', es: 'Portafolio' } },
+  { href: homePath, label: { en: 'Portfolio', es: 'Portafolio' } },
   { href: '#showcase', label: { en: '3D Stage', es: 'Escena 3D' } },
   { href: '#projects', label: { en: 'Projects', es: 'Proyectos' } },
   { href: '#gamedev-stack', label: { en: 'Stack', es: 'Stack' } },
@@ -29,9 +41,12 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
 ---
 
 <header class="navbar-wrap no-print">
-  <nav class="navbar container glass-card" aria-label="Primary navigation">
-    <a href={currentPage === 'gamedev' ? '/' : '#top'} class="brand">
-      <span class="brand-mark mono">MS</span>
+  <nav
+    class="navbar container glass-card"
+    aria-label={lang === 'es' ? 'Navegación principal' : 'Primary navigation'}
+  >
+    <a href={currentPage === 'gamedev' ? homePath : '#top'} class="brand">
+      <span class="brand-mark mono">{profile.initials}</span>
       <span class="brand-name">{profile.name}</span>
     </a>
 
@@ -39,15 +54,13 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
       {
         navLinks.map((item) => (
           <li>
-            <a href={item.href}>
-              <BiText text={item.label} />
-            </a>
+            <a href={item.href}>{t(item.label, lang)}</a>
           </li>
         ))
       }
       <li>
         <a
-          href="/gamedev"
+          href={gameDevPath}
           class:list={['nav-gamedev', { 'is-current': currentPage === 'gamedev' }]}
           aria-current={currentPage === 'gamedev' ? 'page' : undefined}
         >
@@ -58,24 +71,27 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     </ul>
 
     <div class="nav-controls">
-      <button
-        type="button"
+      <a
+        href={alternateHref}
+        hreflang={alternateLang}
+        lang={alternateLang}
         id="lang-toggle"
         class="ctrl-btn mono"
-        aria-label="Toggle language"
-        title="Switch English / Español"
+        aria-label={
+          lang === 'es' ? 'Switch language to English' : 'Cambiar idioma a Español'
+        }
+        title={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}
       >
         <Icon name="globe" size={15} />
-        <span data-lang-en>EN</span>
-        <span data-lang-es>ES</span>
-      </button>
+        <span>{lang.toUpperCase()}</span>
+      </a>
 
       <button
         type="button"
         id="theme-toggle"
         class="ctrl-btn"
-        aria-label="Toggle color theme"
-        title="Toggle Dark / Light mode"
+        aria-label={lang === 'es' ? 'Cambiar tema de color' : 'Toggle color theme'}
+        title={lang === 'es' ? 'Cambiar modo Claro / Oscuro' : 'Toggle Dark / Light mode'}
       >
         <span class="icon-sun"><Icon name="sun" size={16} /></span>
         <span class="icon-moon"><Icon name="moon" size={16} /></span>
@@ -87,7 +103,7 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
         class="ctrl-btn menu-btn"
         aria-expanded="false"
         aria-controls="mobile-drawer"
-        aria-label="Toggle navigation menu"
+        aria-label={lang === 'es' ? 'Abrir menú de navegación' : 'Toggle navigation menu'}
       >
         <span class="burger" aria-hidden="true"></span>
       </button>
@@ -100,15 +116,16 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
         navLinks.map((item) => (
           <li>
             <a href={item.href} class="mobile-link">
-              <BiText text={item.label} />
+              {t(item.label, lang)}
             </a>
           </li>
         ))
       }
       <li>
         <a
-          href="/gamedev"
+          href={gameDevPath}
           class:list={['mobile-link mobile-gamedev', { 'is-current': currentPage === 'gamedev' }]}
+          aria-current={currentPage === 'gamedev' ? 'page' : undefined}
         >
           <Icon name="gamepad" size={15} />
           <span>Game Dev Lab</span>
@@ -119,22 +136,15 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
 </header>
 
 <script>
-  const langBtn = document.getElementById('lang-toggle');
   const themeBtn = document.getElementById('theme-toggle');
   const menuBtn = document.getElementById('menu-toggle');
   const drawer = document.getElementById('mobile-drawer');
 
-  langBtn?.addEventListener('click', () => {
-    const current = document.documentElement.dataset.lang === 'es' ? 'es' : 'en';
-    const next = current === 'en' ? 'es' : 'en';
-    document.documentElement.dataset.lang = next;
-    document.documentElement.lang = next;
-    try {
-      localStorage.setItem('portfolio-lang', next);
-    } catch {
-      // Ignore storage errors when localStorage is restricted
-    }
-  });
+  const closeDrawer = () => {
+    if (!drawer || drawer.hasAttribute('hidden')) return;
+    drawer.setAttribute('hidden', '');
+    menuBtn?.setAttribute('aria-expanded', 'false');
+  };
 
   themeBtn?.addEventListener('click', () => {
     const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
@@ -151,8 +161,7 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     if (!drawer) return;
     const isOpen = !drawer.hasAttribute('hidden');
     if (isOpen) {
-      drawer.setAttribute('hidden', '');
-      menuBtn.setAttribute('aria-expanded', 'false');
+      closeDrawer();
     } else {
       drawer.removeAttribute('hidden');
       menuBtn.setAttribute('aria-expanded', 'true');
@@ -160,10 +169,14 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
   });
 
   drawer?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      drawer.setAttribute('hidden', '');
-      menuBtn?.setAttribute('aria-expanded', 'false');
-    });
+    link.addEventListener('click', closeDrawer);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer && !drawer.hasAttribute('hidden')) {
+      closeDrawer();
+      menuBtn?.focus();
+    }
   });
 </script>
 
@@ -265,29 +278,6 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     display: flex;
     align-items: center;
     gap: 0.45rem;
-  }
-
-  .ctrl-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    height: 2.15rem;
-    padding-inline: 0.65rem;
-    border-radius: 0.65rem;
-    border: 1px solid var(--border);
-    background: var(--surface-strong);
-    color: var(--text-soft);
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-  }
-
-  .ctrl-btn:hover {
-    border-color: var(--border-accent);
-    color: var(--text);
-    transform: translateY(-1px);
   }
 
   :global(:root[data-theme='dark']) .icon-moon {

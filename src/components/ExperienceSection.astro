@@ -1,15 +1,20 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+import { DEFAULT_LANG, t, type Lang } from '../utils/i18n';
 
-const getRoleCategory = (title: string): string => {
-  const lower = title.toLowerCase();
-  if (lower.includes('backend')) return 'backend';
-  if (lower.includes('frontend') || lower.includes('flutter') || lower.includes('web'))
-    return 'frontend';
-  return 'fullstack';
-};
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
+
+const filterOptions = [
+  { id: 'all', label: lang === 'es' ? 'Todos' : 'All Roles' },
+  { id: 'fullstack', label: 'Fullstack' },
+  { id: 'frontend', label: 'Frontend & Mobile' },
+  { id: 'backend', label: 'Backend' },
+];
 ---
 
 <section id="experience" class="section">
@@ -17,37 +22,38 @@ const getRoleCategory = (title: string): string => {
     <div class="section-header reveal">
       <span class="section-index">01 /</span>
       <h2 class="section-title">
-        <BiText text={{ en: 'Experience', es: 'Experiencia' }} />
+        {lang === 'es' ? 'Experiencia' : 'Experience'}
       </h2>
     </div>
 
-    <div class="filter-bar reveal no-print" role="tablist" aria-label="Filter experience by focus">
-      <button type="button" class="filter-pill is-active" data-filter="all">
-        <BiText text={{ en: 'All Roles', es: 'Todos' }} />
-      </button>
-      <button type="button" class="filter-pill" data-filter="fullstack">
-        Fullstack
-      </button>
-      <button type="button" class="filter-pill" data-filter="frontend">
-        Frontend &amp; Mobile
-      </button>
-      <button type="button" class="filter-pill" data-filter="backend">
-        Backend
-      </button>
+    <div
+      class="filter-bar reveal no-print"
+      role="group"
+      aria-label={lang === 'es' ? 'Filtrar experiencia por enfoque' : 'Filter experience by focus'}
+    >
+      {
+        filterOptions.map((opt, idx) => (
+          <button
+            type="button"
+            class:list={['filter-pill', { 'is-active': idx === 0 }]}
+            data-filter={opt.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {opt.label}
+          </button>
+        ))
+      }
     </div>
 
     <div class="timeline">
       {
         profile.experience.map((company) => {
           const companyCategories = Array.from(
-            new Set(company.roles.map((r) => getRoleCategory(r.title.en)))
+            new Set(company.roles.map((r) => r.category))
           ).join(' ');
 
           return (
-            <article
-              class="timeline-item reveal"
-              data-categories={companyCategories}
-            >
+            <article class="timeline-item reveal" data-categories={companyCategories}>
               <div class="timeline-marker" aria-hidden="true">
                 <span class="marker-dot" />
               </div>
@@ -61,61 +67,41 @@ const getRoleCategory = (title: string): string => {
                     </h3>
                   </div>
                   {company.totalDuration && (
-                    <span class="tag mono">
-                      <BiText text={company.totalDuration} />
-                    </span>
+                    <span class="tag mono">{t(company.totalDuration, lang)}</span>
                   )}
                 </div>
 
                 <div class="roles-stack">
-                  {company.roles.map((role) => {
-                    const cat = getRoleCategory(role.title.en);
-                    return (
-                      <div class="role-block" data-role-category={cat}>
-                        <div class="role-top">
-                          <div>
-                            <h4 class="role-title">
-                              <BiText text={role.title} />
-                            </h4>
-                            <div class="role-meta">
-                              <span class="mono period">
-                                <BiText text={role.period} />
-                              </span>
-                              {role.duration && (
-                                <span class="duration">
-                                  · <BiText text={role.duration} />
-                                </span>
-                              )}
-                              {role.location && (
-                                <span class="location">· {role.location}</span>
-                              )}
-                            </div>
+                  {company.roles.map((role) => (
+                    <div class="role-block" data-role-category={role.category}>
+                      <div class="role-top">
+                        <div>
+                          <h4 class="role-title">{t(role.title, lang)}</h4>
+                          <div class="role-meta">
+                            <span class="mono period">{t(role.period, lang)}</span>
+                            {role.duration && (
+                              <span class="duration">· {t(role.duration, lang)}</span>
+                            )}
+                            {role.location && <span class="location">· {role.location}</span>}
                           </div>
                         </div>
-
-                        {role.highlights.en.length > 0 && (
-                          <>
-                            <ul class="highlights" data-lang-en>
-                              {role.highlights.en.map((item) => (
-                                <li>{item}</li>
-                              ))}
-                            </ul>
-                            <ul class="highlights" data-lang-es>
-                              {role.highlights.es.map((item) => (
-                                <li>{item}</li>
-                              ))}
-                            </ul>
-                          </>
-                        )}
-
-                        <div class="role-tags">
-                          {role.tags.map((t) => (
-                            <span class="tech-chip mono">{t}</span>
-                          ))}
-                        </div>
                       </div>
-                    );
-                  })}
+
+                      {role.highlights[lang].length > 0 && (
+                        <ul class="highlights">
+                          {role.highlights[lang].map((item) => (
+                            <li>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div class="role-tags">
+                        {role.tags.map((tag) => (
+                          <span class="tech-chip mono">{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </article>
@@ -127,34 +113,38 @@ const getRoleCategory = (title: string): string => {
 </section>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
-  const cards = document.querySelectorAll<HTMLElement>('.timeline-item');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('#experience [data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#experience .timeline-item');
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const filter = btn.dataset.filter || 'all';
-      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
 
       cards.forEach((card) => {
         const cats = (card.dataset.categories || '').split(' ');
         const roles = card.querySelectorAll<HTMLElement>('.role-block');
 
         if (filter === 'all') {
-          card.style.display = '';
+          card.classList.remove('is-filtered-out');
           card.classList.add('is-visible');
-          roles.forEach((r) => (r.style.display = ''));
+          roles.forEach((r) => r.classList.remove('is-filtered-out'));
           return;
         }
 
         const matchesCompany = cats.includes(filter);
-        card.style.display = matchesCompany ? '' : 'none';
+        card.classList.toggle('is-filtered-out', !matchesCompany);
         if (matchesCompany) {
           card.classList.add('is-visible');
         }
 
         roles.forEach((r) => {
           const rCat = r.dataset.roleCategory || '';
-          r.style.display = rCat === filter ? '' : 'none';
+          r.classList.toggle('is-filtered-out', rCat !== filter);
         });
       });
     });
@@ -162,36 +152,6 @@ const getRoleCategory = (title: string): string => {
 </script>
 
 <style>
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-  }
-
-  .filter-pill {
-    padding: 0.45rem 0.95rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-muted);
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .filter-pill:hover {
-    color: var(--text);
-    border-color: var(--border-accent);
-  }
-
-  .filter-pill.is-active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    border-color: transparent;
-  }
-
   .timeline {
     position: relative;
     display: grid;
@@ -295,16 +255,6 @@ const getRoleCategory = (title: string): string => {
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-top: 0.9rem;
-  }
-
-  .tech-chip {
-    padding: 0.2rem 0.6rem;
-    border-radius: 0.45rem;
-    font-size: 0.74rem;
-    font-weight: 600;
-    background: var(--surface-strong);
-    border: 1px solid var(--border);
-    color: var(--text-soft);
   }
 
   @media (max-width: 600px) {

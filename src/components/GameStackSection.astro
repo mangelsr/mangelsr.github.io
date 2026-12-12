@@ -1,12 +1,17 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { gameDevCapabilities } from '../data/gamedev';
 import { profile } from '../data/profile';
+import { DEFAULT_LANG, getLocalizedPath, t, type Lang } from '../utils/i18n';
 
-const gameCerts = profile.certifications.filter((c) =>
-  c.en.toLowerCase().includes('game')
-);
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
+
+const gameCerts = profile.certifications.filter((c) => c.category === 'gamedev');
+const homePath = getLocalizedPath('home', lang);
 ---
 
 <section id="gamedev-stack" class="section">
@@ -14,7 +19,7 @@ const gameCerts = profile.certifications.filter((c) =>
     <div class="section-header reveal">
       <span class="section-index">02 /</span>
       <h2 class="section-title">
-        <BiText text={{ en: 'Engines, Shaders & Architecture', es: 'Motores, Shaders y Arquitectura' }} />
+        {lang === 'es' ? 'Motores, Shaders y Arquitectura' : 'Engines, Shaders & Architecture'}
       </h2>
     </div>
 
@@ -24,7 +29,7 @@ const gameCerts = profile.certifications.filter((c) =>
           <article class="glass-card cap-card reveal">
             <h3 class="cap-title">
               <Icon name="sparkles" size={16} />
-              <BiText text={group.title} />
+              <span>{t(group.title, lang)}</span>
             </h3>
             <div class="cap-pills">
               {group.items.map((item) => (
@@ -45,21 +50,19 @@ const gameCerts = profile.certifications.filter((c) =>
             </span>
             <div>
               <h3 class="foundation-title">
-                <BiText text={{ en: 'Game Dev Foundations', es: 'Bases en Desarrollo de Juegos' }} />
+                {lang === 'es' ? 'Bases en Desarrollo de Juegos' : 'Game Dev Foundations'}
               </h3>
               <ul class="foundation-list">
                 {gameCerts.map((cert) => (
-                  <li>
-                    <BiText text={cert} />
-                  </li>
+                  <li>{t(cert, lang)}</li>
                 ))}
               </ul>
             </div>
           </div>
 
-          <a href="/" class="btn">
+          <a href={homePath} class="btn">
             <Icon name="arrow-left" size={15} />
-            <BiText text={{ en: 'Full Engineering CV', es: 'CV de Ingeniería Completo' }} />
+            <span>{lang === 'es' ? 'CV de Ingeniería Completo' : 'Full Engineering CV'}</span>
           </a>
         </div>
       )

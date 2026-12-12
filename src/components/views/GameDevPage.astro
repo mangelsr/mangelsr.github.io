@@ -1,0 +1,43 @@
+---
+import ContactFooter from '../ContactFooter.astro';
+import GameDevHeroStage from '../GameDevHeroStage.astro';
+import GameProjectsSection from '../GameProjectsSection.astro';
+import GameStackSection from '../GameStackSection.astro';
+import Navbar from '../Navbar.astro';
+import { profile } from '../../data/profile';
+import Layout from '../../layouts/Layout.astro';
+import { DEFAULT_LANG, type Lang } from '../../utils/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
+
+const title =
+  lang === 'es'
+    ? `${profile.name} — Game Dev y Laboratorio Interactivo Three.js`
+    : `${profile.name} — Game Dev & Interactive Three.js Lab`;
+
+const description =
+  lang === 'es'
+    ? 'Portafolio de desarrollo de videojuegos: generación procedural en Unity 6, Godot 4, Flutter Flame, C++ SFML ECS y dioramas 3D interactivos con Three.js.'
+    : 'Game development portfolio showcasing Unity 6 procedural generation, Godot 4, Flutter Flame, C++ SFML ECS, and interactive Three.js 3D dioramas.';
+---
+
+<Layout
+  lang={lang}
+  page="gamedev"
+  title={title}
+  description={description}
+  showDefaultThree={false}
+>
+  <div id="top"></div>
+  <Navbar currentPage="gamedev" lang={lang} />
+  <main>
+    <GameDevHeroStage lang={lang} />
+    <GameProjectsSection lang={lang} />
+    <GameStackSection lang={lang} />
+    <ContactFooter sectionIndex="03 /" lang={lang} />
+  </main>
+</Layout>

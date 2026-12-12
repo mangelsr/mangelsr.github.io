@@ -1,7 +1,13 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+import { DEFAULT_LANG, t, type Lang } from '../utils/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
 ---
 
 <section id="education" class="section">
@@ -9,7 +15,7 @@ import { profile } from '../data/profile';
     <div class="section-header reveal">
       <span class="section-index">03 /</span>
       <h2 class="section-title">
-        <BiText text={{ en: 'Education & Certifications', es: 'Educación y Certificaciones' }} />
+        {lang === 'es' ? 'Educación y Certificaciones' : 'Education & Certifications'}
       </h2>
     </div>
 
@@ -24,12 +30,8 @@ import { profile } from '../data/profile';
                 </span>
                 <div>
                   <h3 class="edu-institution">{edu.institution}</h3>
-                  <p class="edu-degree">
-                    <BiText text={edu.degree} />
-                  </p>
-                  <span class="mono edu-period">
-                    <BiText text={edu.period} />
-                  </span>
+                  <p class="edu-degree">{t(edu.degree, lang)}</p>
+                  <span class="mono edu-period">{t(edu.period, lang)}</span>
                 </div>
               </div>
             </article>
@@ -41,29 +43,20 @@ import { profile } from '../data/profile';
         <article class="glass-card cert-card reveal">
           <h3 class="side-title">
             <Icon name="award" size={18} />
-            <BiText text={{ en: 'Certifications', es: 'Certificaciones' }} />
+            <span>{lang === 'es' ? 'Certificaciones' : 'Certifications'}</span>
           </h3>
           <ul class="cert-list">
-            {
-              profile.certifications.map((cert) => (
-                <li>
-                  <BiText text={cert} />
-                </li>
-              ))
-            }
+            {profile.certifications.map((cert) => <li>{t(cert, lang)}</li>)}
           </ul>
         </article>
 
         <article class="glass-card interest-card reveal">
           <h3 class="side-title">
             <Icon name="sparkles" size={18} />
-            <BiText text={{ en: 'Community & Interests', es: 'Comunidad e Intereses' }} />
+            <span>{lang === 'es' ? 'Comunidad e Intereses' : 'Community & Interests'}</span>
           </h3>
-          <ul class="interest-list" data-lang-en>
-            {profile.interests.en.map((item) => <li>{item}</li>)}
-          </ul>
-          <ul class="interest-list" data-lang-es>
-            {profile.interests.es.map((item) => <li>{item}</li>)}
+          <ul class="interest-list">
+            {profile.interests[lang].map((item) => <li>{item}</li>)}
           </ul>
         </article>
       </div>

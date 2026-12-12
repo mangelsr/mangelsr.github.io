@@ -1,18 +1,25 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+import { DEFAULT_LANG, getLocalizedPath, t, type Lang } from '../utils/i18n';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = DEFAULT_LANG } = Astro.props;
 
 const currentCompany = profile.experience[0];
 const currentRole = currentCompany?.roles[0];
+const gameDevPath = getLocalizedPath('gamedev', lang);
 ---
 
 <section id="about" class="hero section">
   <div class="container hero-grid">
     <div class="hero-main">
-      <div class="status-pill reveal is-visible">
+      <div class="status-pill hero-status reveal is-visible">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <BiText text={profile.availability} />
+        <span>{t(profile.availability, lang)}</span>
       </div>
 
       <h1 class="hero-name reveal is-visible">
@@ -20,11 +27,11 @@ const currentRole = currentCompany?.roles[0];
       </h1>
 
       <p class="hero-headline gradient-text reveal is-visible">
-        <BiText text={profile.headline} />
+        {t(profile.headline, lang)}
       </p>
 
       <p class="hero-summary reveal is-visible">
-        <BiText text={profile.summary} />
+        {t(profile.summary, lang)}
       </p>
 
       <div class="hero-meta reveal is-visible">
@@ -41,7 +48,7 @@ const currentRole = currentCompany?.roles[0];
       <div class="hero-actions reveal is-visible no-print">
         <a href={`mailto:${profile.email}`} class="btn btn-primary">
           <Icon name="mail" size={17} />
-          <BiText text={{ en: 'Get in touch', es: 'Contáctame' }} />
+          <span>{lang === 'es' ? 'Contáctame' : 'Get in touch'}</span>
         </a>
         <a
           href={profile.linkedin}
@@ -63,9 +70,9 @@ const currentRole = currentCompany?.roles[0];
           GitHub
           <Icon name="external" size={14} />
         </a>
-        <a href="/gamedev" class="btn">
+        <a href={gameDevPath} class="btn">
           <Icon name="gamepad" size={17} />
-          <BiText text={{ en: 'Game Dev Lab', es: 'Lab de Game Dev' }} />
+          <span>{lang === 'es' ? 'Lab de Game Dev' : 'Game Dev Lab'}</span>
           <Icon name="arrow-right" size={14} />
         </a>
       </div>
@@ -78,23 +85,15 @@ const currentRole = currentCompany?.roles[0];
         </span>
         <div>
           <span class="mono role-label">
-            <BiText text={{ en: 'CURRENT ROLE', es: 'ROL ACTUAL' }} />
+            {lang === 'es' ? 'ROL ACTUAL' : 'CURRENT ROLE'}
           </span>
           <h2 class="aside-title">{currentCompany?.company}</h2>
-          {
-            currentRole && (
-              <p class="aside-sub">
-                <BiText text={currentRole.title} />
-              </p>
-            )
-          }
+          {currentRole && <p class="aside-sub">{t(currentRole.title, lang)}</p>}
         </div>
       </div>
 
       <div class="top-skills-box">
-        <span class="mono box-label">
-          <BiText text={{ en: 'TOP SKILLS', es: 'TOP SKILLS' }} />
-        </span>
+        <span class="mono box-label">TOP SKILLS</span>
         <div class="top-skills-list">
           {profile.topSkills.map((skill) => <span class="tag">{skill}</span>)}
         </div>
@@ -105,9 +104,7 @@ const currentRole = currentCompany?.roles[0];
           profile.stats.map((stat) => (
             <div class="stat-item">
               <div class="stat-value mono">{stat.value}</div>
-              <div class="stat-label">
-                <BiText text={stat.label} />
-              </div>
+              <div class="stat-label">{t(stat.label, lang)}</div>
             </div>
           ))
         }
@@ -129,39 +126,8 @@ const currentRole = currentCompany?.roles[0];
     align-items: center;
   }
 
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.35rem 0.85rem;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--pill-text);
-    background: var(--pill-bg);
-    border: 1px solid var(--border-accent);
+  .hero-status {
     margin-bottom: 1.15rem;
-  }
-
-  .pulse-dot {
-    width: 0.52rem;
-    height: 0.52rem;
-    border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
-    animation: pulse 2.2s infinite;
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-    50% {
-      transform: scale(1.18);
-      opacity: 0.72;
-    }
   }
 
   .hero-name {

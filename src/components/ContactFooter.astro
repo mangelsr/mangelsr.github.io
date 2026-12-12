@@ -1,13 +1,14 @@
 ---
-import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+import { DEFAULT_LANG, type Lang } from '../utils/i18n';
 
 interface Props {
   sectionIndex?: string;
+  lang?: Lang;
 }
 
-const { sectionIndex = '04 /' } = Astro.props;
+const { sectionIndex = '04 /', lang = DEFAULT_LANG } = Astro.props;
 ---
 
 <section id="contact" class="section contact-section">
@@ -16,15 +17,14 @@ const { sectionIndex = '04 /' } = Astro.props;
       <div class="contact-copy">
         <span class="section-index">{sectionIndex}</span>
         <h2 class="contact-title">
-          <BiText text={{ en: "Let's build something together", es: 'Construyamos algo juntos' }} />
+          {lang === 'es' ? 'Construyamos algo juntos' : "Let's build something together"}
         </h2>
         <p class="contact-desc">
-          <BiText
-            text={{
-              en: 'Open to discussing challenging engineering problems, architecture, frontend & fullstack opportunities, or open-source collaborations.',
-              es: 'Abierto a conversar sobre retos de ingeniería, arquitectura, oportunidades frontend y fullstack o colaboraciones open-source.',
-            }}
-          />
+          {
+            lang === 'es'
+              ? 'Abierto a conversar sobre retos de ingeniería, arquitectura, oportunidades frontend y fullstack o colaboraciones open-source.'
+              : 'Open to discussing challenging engineering problems, architecture, frontend & fullstack opportunities, or open-source collaborations.'
+          }
         </p>
       </div>
 
@@ -37,10 +37,10 @@ const { sectionIndex = '04 /' } = Astro.props;
           <span class="copy-icon"><Icon name="copy" size={16} /></span>
           <span class="check-icon" hidden><Icon name="check" size={16} /></span>
           <span class="copy-text">
-            <BiText text={{ en: 'Copy email', es: 'Copiar correo' }} />
+            {lang === 'es' ? 'Copiar correo' : 'Copy email'}
           </span>
           <span class="copied-text" hidden>
-            <BiText text={{ en: 'Copied!', es: '¡Copiado!' }} />
+            {lang === 'es' ? '¡Copiado!' : 'Copied!'}
           </span>
         </button>
         <a
@@ -67,12 +67,7 @@ const { sectionIndex = '04 /' } = Astro.props;
     <footer class="site-footer">
       <span>© {new Date().getFullYear()} {profile.name}</span>
       <span class="mono footer-tech">
-        <BiText
-          text={{
-            en: 'Built with Astro + Three.js',
-            es: 'Hecho con Astro + Three.js',
-          }}
-        />
+        {lang === 'es' ? 'Hecho con Astro + Three.js' : 'Built with Astro + Three.js'}
       </span>
     </footer>
   </div>

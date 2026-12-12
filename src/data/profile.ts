@@ -3,8 +3,13 @@ export interface LocalizedText {
   es: string;
 }
 
+export type RoleCategory = 'fullstack' | 'frontend' | 'backend';
+
+export type CertificationCategory = 'web' | 'management' | 'gamedev';
+
 export interface RoleEntry {
   title: LocalizedText;
+  category: RoleCategory;
   period: LocalizedText;
   duration?: LocalizedText;
   location?: string;
@@ -34,6 +39,10 @@ export interface SkillGroup {
   items: { name: string; featured?: boolean }[];
 }
 
+export interface CertificationEntry extends LocalizedText {
+  category: CertificationCategory;
+}
+
 export interface Profile {
   name: string;
   initials: string;
@@ -51,7 +60,7 @@ export interface Profile {
   skillGroups: SkillGroup[];
   experience: CompanyExperience[];
   education: EducationEntry[];
-  certifications: LocalizedText[];
+  certifications: CertificationEntry[];
   interests: { en: string[]; es: string[] };
 }
 
@@ -140,6 +149,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Senior Software Engineer', es: 'Senior Software Engineer' },
+          category: 'fullstack',
           period: { en: 'May 2026 - Present', es: 'Mayo 2026 - Actualidad' },
           location: 'Guayaquil',
           highlights: {
@@ -162,6 +172,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Frontend Engineer', es: 'Frontend Engineer' },
+          category: 'frontend',
           period: { en: 'March 2026 - May 2026', es: 'Marzo 2026 - Mayo 2026' },
           duration: { en: '3 months', es: '3 meses' },
           highlights: {
@@ -178,6 +189,7 @@ export const profile: Profile = {
         },
         {
           title: { en: 'Backend Engineer', es: 'Backend Engineer' },
+          category: 'backend',
           period: { en: 'June 2023 - December 2025', es: 'Junio 2023 - Diciembre 2025' },
           duration: { en: '2 years 7 months', es: '2 años 7 meses' },
           location: 'Guayaquil',
@@ -201,6 +213,7 @@ export const profile: Profile = {
         },
         {
           title: { en: 'Flutter Engineer', es: 'Flutter Engineer' },
+          category: 'frontend',
           period: { en: 'April 2022 - June 2023', es: 'Abril 2022 - Junio 2023' },
           duration: { en: '1 year 3 months', es: '1 año 3 meses' },
           location: 'Guayaquil',
@@ -229,6 +242,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Full Stack Developer', es: 'Full Stack Developer' },
+          category: 'fullstack',
           period: { en: 'March 2021 - April 2022', es: 'Marzo 2021 - Abril 2022' },
           duration: { en: '1 year 2 months', es: '1 año 2 meses' },
           location: 'Guayaquil, Guayas, Ecuador',
@@ -258,6 +272,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Full Stack Developer', es: 'Full Stack Developer' },
+          category: 'fullstack',
           period: { en: 'April 2020 - March 2021', es: 'Abril 2020 - Marzo 2021' },
           duration: { en: '1 year', es: '1 año' },
           location: 'Guayaquil, Guayas, Ecuador',
@@ -284,6 +299,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Full Stack Developer', es: 'Full Stack Developer' },
+          category: 'fullstack',
           period: { en: 'March 2020 - June 2020', es: 'Marzo 2020 - Junio 2020' },
           duration: { en: '4 months', es: '4 meses' },
           location: 'Santiago, Santiago Metropolitan, Chile',
@@ -308,6 +324,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Junior Frontend Developer', es: 'Junior Frontend Developer' },
+          category: 'frontend',
           period: { en: 'February 2019 - May 2019', es: 'Febrero 2019 - Mayo 2019' },
           duration: { en: '4 months', es: '4 meses' },
           location: 'Guayaquil, Guayas, Ecuador',
@@ -330,6 +347,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Junior Web Developer', es: 'Junior Web Developer' },
+          category: 'frontend',
           period: { en: 'October 2018 - January 2019', es: 'Octubre 2018 - Enero 2019' },
           duration: { en: '4 months', es: '4 meses' },
           location: 'Guayaquil, Guayas, Ecuador',
@@ -354,6 +372,7 @@ export const profile: Profile = {
       roles: [
         {
           title: { en: 'Management Assistant GTSI', es: 'Asistente de Gestión GTSI' },
+          category: 'fullstack',
           period: { en: 'October 2017 - February 2018', es: 'Octubre 2017 - Febrero 2018' },
           duration: { en: '5 months', es: '5 meses' },
           location: 'Guayaquil, Guayas, Ecuador',
@@ -371,6 +390,7 @@ export const profile: Profile = {
         },
         {
           title: { en: 'Management Assistant FIEC', es: 'Asistente de Gestión FIEC' },
+          category: 'fullstack',
           period: { en: 'May 2017 - September 2017', es: 'Mayo 2017 - Septiembre 2017' },
           duration: { en: '5 months', es: '5 meses' },
           location: 'Guayaquil, Guayas, Ecuador',
@@ -409,22 +429,27 @@ export const profile: Profile = {
   ],
   certifications: [
     {
+      category: 'web',
       en: 'Unit Testing with Jest in React',
       es: 'Curso de Unit Testing con Jest en React',
     },
     {
+      category: 'management',
       en: 'Diploma in Leadership and Human Talent Management',
       es: 'Diplomado en Liderazgo y Gestión del Talento Humano',
     },
     {
+      category: 'web',
       en: 'Closures and Scope in JavaScript',
       es: 'Curso de Closures y Scope en JavaScript',
     },
     {
+      category: 'gamedev',
       en: 'Game Maker Studio 2: Introduction to Video Game Development',
       es: 'Curso de Game Maker Studio 2: Introducción a Creación de Videojuegos',
     },
     {
+      category: 'gamedev',
       en: 'Game Maker Studio 2: Character Interaction and Attack',
       es: 'Curso de Game Maker Studio 2: Interacción y Ataque de los Personajes',
     },
