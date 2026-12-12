@@ -1,0 +1,153 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { gameDevCapabilities } from '../data/gamedev';
+import { profile } from '../data/profile';
+
+const gameCerts = profile.certifications.filter((c) =>
+  c.en.toLowerCase().includes('game')
+);
+---
+
+<section id="gamedev-stack" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-index">02 /</span>
+      <h2 class="section-title">
+        <BiText text={{ en: 'Engines, Shaders & Architecture', es: 'Motores, Shaders y Arquitectura' }} />
+      </h2>
+    </div>
+
+    <div class="cap-grid">
+      {
+        gameDevCapabilities.map((group) => (
+          <article class="glass-card cap-card reveal">
+            <h3 class="cap-title">
+              <Icon name="sparkles" size={16} />
+              <BiText text={group.title} />
+            </h3>
+            <div class="cap-pills">
+              {group.items.map((item) => (
+                <span class="cap-pill">{item}</span>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      gameCerts.length > 0 && (
+        <div class="glass-card foundation-card reveal">
+          <div class="foundation-left">
+            <span class="foundation-icon" aria-hidden="true">
+              <Icon name="award" size={20} />
+            </span>
+            <div>
+              <h3 class="foundation-title">
+                <BiText text={{ en: 'Game Dev Foundations', es: 'Bases en Desarrollo de Juegos' }} />
+              </h3>
+              <ul class="foundation-list">
+                {gameCerts.map((cert) => (
+                  <li>
+                    <BiText text={cert} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <a href="/" class="btn">
+            <Icon name="arrow-left" size={15} />
+            <BiText text={{ en: 'Full Engineering CV', es: 'CV de Ingeniería Completo' }} />
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .cap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .cap-card {
+    padding: 1.45rem;
+  }
+
+  .cap-title {
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.04rem;
+    font-weight: 700;
+  }
+
+  .cap-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .cap-pill {
+    padding: 0.34rem 0.74rem;
+    border-radius: 0.65rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+
+  .foundation-card {
+    margin-top: 1.35rem;
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .foundation-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .foundation-icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.75rem;
+    background: var(--pill-bg);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .foundation-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .foundation-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.3rem;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 900px) {
+    .cap-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

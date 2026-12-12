@@ -2,13 +2,19 @@
 import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+
+interface Props {
+  sectionIndex?: string;
+}
+
+const { sectionIndex = '04 /' } = Astro.props;
 ---
 
 <section id="contact" class="section contact-section">
   <div class="container">
     <div class="glass-card contact-card reveal">
       <div class="contact-copy">
-        <span class="section-index">04 /</span>
+        <span class="section-index">{sectionIndex}</span>
         <h2 class="contact-title">
           <BiText text={{ en: "Let's build something together", es: 'Construyamos algo juntos' }} />
         </h2>

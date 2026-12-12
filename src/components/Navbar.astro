@@ -3,18 +3,34 @@ import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
 
-const navLinks = [
+interface Props {
+  currentPage?: 'home' | 'gamedev';
+}
+
+const { currentPage = 'home' } = Astro.props;
+
+const homeLinks = [
   { href: '#about', label: { en: 'About', es: 'Perfil' } },
   { href: '#experience', label: { en: 'Experience', es: 'Experiencia' } },
   { href: '#skills', label: { en: 'Skills', es: 'Habilidades' } },
   { href: '#education', label: { en: 'Education', es: 'Educación' } },
   { href: '#contact', label: { en: 'Contact', es: 'Contacto' } },
 ];
+
+const gameDevLinks = [
+  { href: '/', label: { en: 'Portfolio', es: 'Portafolio' } },
+  { href: '#showcase', label: { en: '3D Stage', es: 'Escena 3D' } },
+  { href: '#projects', label: { en: 'Projects', es: 'Proyectos' } },
+  { href: '#gamedev-stack', label: { en: 'Stack', es: 'Stack' } },
+  { href: '#contact', label: { en: 'Contact', es: 'Contacto' } },
+];
+
+const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
 ---
 
 <header class="navbar-wrap no-print">
   <nav class="navbar container glass-card" aria-label="Primary navigation">
-    <a href="#top" class="brand">
+    <a href={currentPage === 'gamedev' ? '/' : '#top'} class="brand">
       <span class="brand-mark mono">MS</span>
       <span class="brand-name">{profile.name}</span>
     </a>
@@ -29,6 +45,16 @@ const navLinks = [
           </li>
         ))
       }
+      <li>
+        <a
+          href="/gamedev"
+          class:list={['nav-gamedev', { 'is-current': currentPage === 'gamedev' }]}
+          aria-current={currentPage === 'gamedev' ? 'page' : undefined}
+        >
+          <Icon name="gamepad" size={14} />
+          <span>Game Dev</span>
+        </a>
+      </li>
     </ul>
 
     <div class="nav-controls">
@@ -79,6 +105,15 @@ const navLinks = [
           </li>
         ))
       }
+      <li>
+        <a
+          href="/gamedev"
+          class:list={['mobile-link mobile-gamedev', { 'is-current': currentPage === 'gamedev' }]}
+        >
+          <Icon name="gamepad" size={15} />
+          <span>Game Dev Lab</span>
+        </a>
+      </li>
     </ul>
   </div>
 </header>
@@ -193,6 +228,32 @@ const navLinks = [
 
   .nav-links a:hover {
     color: var(--text);
+    background: var(--pill-bg);
+  }
+
+  .nav-links a.nav-gamedev {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    color: var(--pill-text);
+    background: var(--pill-bg);
+    border: 1px solid var(--border-accent);
+  }
+
+  .nav-links a.nav-gamedev.is-current {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .mobile-gamedev {
+    display: flex !important;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--pill-text) !important;
+  }
+
+  .mobile-gamedev.is-current {
     background: var(--pill-bg);
   }
 

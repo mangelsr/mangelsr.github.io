@@ -1,0 +1,541 @@
+---
+import BiText from './BiText.astro';
+import Icon from './Icon.astro';
+import { dioramas, gameDevMeta } from '../data/gamedev';
+import { profile } from '../data/profile';
+---
+
+<section id="showcase" class="gamedev-hero section">
+  <div class="container">
+    <div class="hero-top reveal is-visible">
+      <div class="hero-copy">
+        <div class="breadcrumb-row">
+          <a href="/" class="back-link mono">
+            <Icon name="arrow-left" size={14} />
+            <BiText text={{ en: 'Back to Portfolio', es: 'Volver al Portafolio' }} />
+          </a>
+          <span class="status-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <BiText text={gameDevMeta.badge} />
+          </span>
+        </div>
+
+        <h1 class="gamedev-title">
+          <span class="gradient-text">
+            <BiText text={gameDevMeta.title} />
+          </span>
+        </h1>
+
+        <p class="gamedev-subtitle">
+          <BiText text={gameDevMeta.subtitle} />
+        </p>
+
+        <div class="hero-actions no-print">
+          <a href="#projects" class="btn btn-primary">
+            <Icon name="gamepad" size={17} />
+            <BiText text={{ en: 'Explore Projects', es: 'Explorar Proyectos' }} />
+          </a>
+          <a
+            href={`${profile.github}?tab=repositories`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn"
+          >
+            <Icon name="github" size={17} />
+            <BiText text={{ en: 'GitHub Repositories', es: 'Repositorios en GitHub' }} />
+            <Icon name="external" size={14} />
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-stats glass-card">
+        {
+          gameDevMeta.stats.map((s) => (
+            <div class="gstat">
+              <div class="gstat-val mono">{s.value}</div>
+              <div class="gstat-lbl">
+                <BiText text={s.label} />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div id="stage" class="stage-shell glass-card reveal is-visible">
+      <div class="stage-header">
+        <div class="stage-title-group">
+          <span class="stage-badge mono">
+            <Icon name="cube" size={14} />
+            THREE.JS WEBGL LAB
+          </span>
+          <div class="stage-active-meta">
+            <span id="stage-project-ref" class="mono stage-project-ref">Procedural-Generation</span>
+            <span id="stage-preset-sub" class="stage-preset-sub">
+              <BiText text={dioramas[0].subtitle} />
+            </span>
+          </div>
+        </div>
+
+        <div class="telemetry mono" aria-label="WebGL renderer telemetry">
+          <span><strong id="hud-fps">60</strong> FPS</span>
+          <span><strong id="hud-tris">0</strong> TRIS</span>
+          <span><strong id="hud-calls">0</strong> CALLS</span>
+          <span>SEED <strong id="hud-seed">#42069</strong></span>
+        </div>
+      </div>
+
+      <div class="preset-tabs" role="tablist" aria-label="Select 3D game diorama">
+        {
+          dioramas.map((d, idx) => (
+            <button
+              type="button"
+              class:list={['preset-tab', { 'is-active': idx === 0 }]}
+              data-preset={d.id}
+              data-ref={d.projectRef}
+              data-sub-en={d.subtitle.en}
+              data-sub-es={d.subtitle.es}
+              data-hint-en={d.hint.en}
+              data-hint-es={d.hint.es}
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              <BiText text={d.label} />
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <canvas id="three-gamedev-stage" class="stage-canvas"></canvas>
+
+        <div class="stage-hint mono" id="stage-hint">
+          <span data-lang-en>{dioramas[0].hint.en}</span>
+          <span data-lang-es>{dioramas[0].hint.es}</span>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="controls-left">
+          <button type="button" id="btn-trigger-action" class="btn btn-primary ctrl-sm">
+            <Icon name="zap" size={15} />
+            <BiText text={{ en: 'Trigger Action', es: 'Ejecutar Acción' }} />
+          </button>
+          <button type="button" id="btn-reroll-seed" class="ctrl-btn mono" title="Generate new procedural seed">
+            <Icon name="refresh" size={15} />
+            <BiText text={{ en: 'New Seed', es: 'Nueva Semilla' }} />
+          </button>
+        </div>
+
+        <div class="controls-right">
+          <button type="button" id="btn-wireframe" class="ctrl-btn mono" aria-pressed="false">
+            <Icon name="grid" size={15} />
+            <span>Wireframe</span>
+          </button>
+          <button type="button" id="btn-autorotate" class="ctrl-btn mono is-toggled" aria-pressed="true">
+            <Icon name="refresh" size={15} />
+            <BiText text={{ en: 'Auto-Orbit', es: 'Auto-Órbita' }} />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initGameDevStage } from '../scripts/gameDevStage';
+  import type { DioramaPreset } from '../data/gamedev';
+
+  const canvas = document.getElementById('three-gamedev-stage');
+  if (canvas instanceof HTMLCanvasElement) {
+    const fpsEl = document.getElementById('hud-fps');
+    const trisEl = document.getElementById('hud-tris');
+    const callsEl = document.getElementById('hud-calls');
+    const seedEl = document.getElementById('hud-seed');
+    const refEl = document.getElementById('stage-project-ref');
+    const subEl = document.getElementById('stage-preset-sub');
+    const hintEl = document.getElementById('stage-hint');
+    const presetTabs = document.querySelectorAll<HTMLButtonElement>('.preset-tab');
+    const actionBtn = document.getElementById('btn-trigger-action');
+    const seedBtn = document.getElementById('btn-reroll-seed');
+    const wireBtn = document.getElementById('btn-wireframe');
+    const rotateBtn = document.getElementById('btn-autorotate');
+
+    let isWireframe = false;
+    let isAutoRotate = true;
+
+    const syncTabUI = (preset: DioramaPreset) => {
+      presetTabs.forEach((tab) => {
+        const active = tab.dataset.preset === preset;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          if (refEl) refEl.textContent = tab.dataset.ref || '';
+          if (subEl) {
+            subEl.innerHTML = `<span data-lang-en>${tab.dataset.subEn || ''}</span><span data-lang-es>${tab.dataset.subEs || ''}</span>`;
+          }
+          if (hintEl) {
+            hintEl.innerHTML = `<span data-lang-en>${tab.dataset.hintEn || ''}</span><span data-lang-es>${tab.dataset.hintEs || ''}</span>`;
+          }
+        }
+      });
+    };
+
+    const controller = initGameDevStage({
+      canvas,
+      initialPreset: 'dungeon',
+      onTelemetry: (stats) => {
+        if (fpsEl) fpsEl.textContent = String(stats.fps);
+        if (trisEl) trisEl.textContent = stats.triangles.toLocaleString();
+        if (callsEl) callsEl.textContent = String(stats.calls);
+        if (seedEl) seedEl.textContent = `#${stats.seed}`;
+      },
+      onPresetChange: syncTabUI,
+    });
+
+    presetTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const preset = tab.dataset.preset as DioramaPreset | undefined;
+        if (preset) controller.setPreset(preset);
+      });
+    });
+
+    actionBtn?.addEventListener('click', () => controller.triggerAction());
+    seedBtn?.addEventListener('click', () => controller.rerollSeed());
+
+    wireBtn?.addEventListener('click', () => {
+      isWireframe = !isWireframe;
+      wireBtn.classList.toggle('is-toggled', isWireframe);
+      wireBtn.setAttribute('aria-pressed', String(isWireframe));
+      controller.setWireframe(isWireframe);
+    });
+
+    rotateBtn?.addEventListener('click', () => {
+      isAutoRotate = !isAutoRotate;
+      rotateBtn.classList.toggle('is-toggled', isAutoRotate);
+      rotateBtn.setAttribute('aria-pressed', String(isAutoRotate));
+      controller.setAutoRotate(isAutoRotate);
+    });
+
+    window.addEventListener('gamedev:select-diorama', (e) => {
+      const detail = (e as CustomEvent<{ preset: DioramaPreset; repo?: string }>).detail;
+      if (!detail?.preset) return;
+      controller.setPreset(detail.preset);
+      if (detail.repo && refEl) {
+        refEl.textContent = detail.repo;
+      }
+      document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    window.addEventListener('beforeunload', () => controller.dispose(), { once: true });
+  }
+</script>
+
+<style>
+  .gamedev-hero {
+    padding-top: clamp(2rem, 4.5vw, 3.5rem);
+    padding-bottom: 2.5rem;
+  }
+
+  .hero-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
+    gap: 1.75rem;
+    align-items: end;
+    margin-bottom: 2rem;
+  }
+
+  .breadcrumb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .back-link:hover {
+    border-color: var(--border-accent);
+    color: var(--text);
+    transform: translateX(-2px);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.34rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--pill-text);
+    background: var(--pill-bg);
+    border: 1px solid var(--border-accent);
+  }
+
+  .pulse-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+  }
+
+  .gamedev-title {
+    margin: 0;
+    font-size: clamp(2.2rem, 4.8vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .gamedev-subtitle {
+    margin: 0.9rem 0 1.4rem;
+    max-width: 64ch;
+    color: var(--text-soft);
+    font-size: 1.02rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-stats {
+    padding: 1.25rem 1.4rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .gstat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .gstat + .gstat {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .gstat-val {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .gstat-lbl {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  /* Interactive 3D Stage */
+  .stage-shell {
+    overflow: hidden;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-inline: 0.25rem;
+  }
+
+  .stage-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.68rem;
+    border-radius: 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    border: 1px solid var(--border-accent);
+  }
+
+  .stage-active-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .stage-project-ref {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stage-preset-sub {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.55rem;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+  }
+
+  .telemetry strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .preset-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .preset-tab {
+    padding: 0.42rem 0.85rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--border);
+    background: var(--surface-strong);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .preset-tab:hover {
+    color: var(--text);
+    border-color: var(--border-accent);
+  }
+
+  .preset-tab.is-active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .stage-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(340px, 52vh, 500px);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 50% 45%, var(--bg-radial-1), transparent 65%),
+      radial-gradient(circle at 75% 25%, var(--bg-radial-2), transparent 60%),
+      var(--bg);
+    touch-action: pan-y;
+  }
+
+  .stage-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .stage-hint {
+    position: absolute;
+    left: 0.85rem;
+    bottom: 0.85rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    color: var(--text-soft);
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .stage-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .controls-left,
+  .controls-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ctrl-sm {
+    padding: 0.5rem 0.95rem;
+    font-size: 0.83rem;
+    border-radius: 0.65rem;
+  }
+
+  .ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.2rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--border);
+    background: var(--surface-strong);
+    color: var(--text-soft);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--border-accent);
+    color: var(--text);
+  }
+
+  .ctrl-btn.is-toggled {
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    border-color: var(--border-accent);
+  }
+
+  @media (max-width: 900px) {
+    .hero-top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

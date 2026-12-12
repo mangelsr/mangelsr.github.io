@@ -1,0 +1,24 @@
+---
+import ContactFooter from '../components/ContactFooter.astro';
+import GameDevHeroStage from '../components/GameDevHeroStage.astro';
+import GameProjectsSection from '../components/GameProjectsSection.astro';
+import GameStackSection from '../components/GameStackSection.astro';
+import Navbar from '../components/Navbar.astro';
+import Layout from '../layouts/Layout.astro';
+import { profile } from '../data/profile';
+---
+
+<Layout
+  title={`${profile.name} — Game Dev & Interactive Three.js Lab`}
+  description="Game development portfolio showcasing Unity 6 procedural generation, Godot 4, Flutter Flame, C++ SFML ECS, and interactive Three.js 3D dioramas."
+  showDefaultThree={false}
+>
+  <div id="top"></div>
+  <Navbar currentPage="gamedev" />
+  <main>
+    <GameDevHeroStage />
+    <GameProjectsSection />
+    <GameStackSection />
+    <ContactFooter sectionIndex="03 /" />
+  </main>
+</Layout>
