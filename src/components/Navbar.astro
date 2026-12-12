@@ -131,7 +131,9 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     document.documentElement.lang = next;
     try {
       localStorage.setItem('portfolio-lang', next);
-    } catch {}
+    } catch {
+      // Ignore storage errors when localStorage is restricted
+    }
   });
 
   themeBtn?.addEventListener('click', () => {
@@ -140,7 +142,9 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem('portfolio-theme', next);
-    } catch {}
+    } catch {
+      // Ignore storage errors when localStorage is restricted
+    }
   });
 
   menuBtn?.addEventListener('click', () => {

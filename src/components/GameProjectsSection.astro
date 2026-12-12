@@ -1,7 +1,29 @@
 ---
 import BiText from './BiText.astro';
 import Icon from './Icon.astro';
-import { archivePrototypes, gameProjects } from '../data/gamedev';
+import { archivePrototypes, gameProjects, type GameCategory } from '../data/gamedev';
+import type { LocalizedText } from '../data/profile';
+
+const categoryCounts = gameProjects.reduce<Record<GameCategory, number>>(
+  (acc, project) => {
+    acc[project.category] += 1;
+    return acc;
+  },
+  { unity: 0, godot: 0, flutter: 0, cpp: 0, tooling: 0 }
+);
+
+const filterOptions: {
+  id: 'all' | GameCategory;
+  label: string | LocalizedText;
+  count: number;
+}[] = [
+  { id: 'all', label: { en: 'All', es: 'Todos' }, count: gameProjects.length },
+  { id: 'unity', label: 'Unity', count: categoryCounts.unity },
+  { id: 'godot', label: 'Godot 4', count: categoryCounts.godot },
+  { id: 'flutter', label: 'Flutter & Flame', count: categoryCounts.flutter },
+  { id: 'cpp', label: 'C++ / SFML', count: categoryCounts.cpp },
+  { id: 'tooling', label: { en: 'Tooling', es: 'Herramientas' }, count: categoryCounts.tooling },
+];
 ---
 
 <section id="projects" class="section">
@@ -18,24 +40,26 @@ import { archivePrototypes, gameProjects } from '../data/gamedev';
       role="tablist"
       aria-label="Filter game projects by engine"
     >
-      <button type="button" class="filter-pill is-active" data-game-filter="all">
-        <BiText text={{ en: `All (${gameProjects.length})`, es: `Todos (${gameProjects.length})` }} />
-      </button>
-      <button type="button" class="filter-pill" data-game-filter="unity">
-        Unity (6)
-      </button>
-      <button type="button" class="filter-pill" data-game-filter="godot">
-        Godot 4 (1)
-      </button>
-      <button type="button" class="filter-pill" data-game-filter="flutter">
-        Flutter &amp; Flame (1)
-      </button>
-      <button type="button" class="filter-pill" data-game-filter="cpp">
-        C++ / SFML (1)
-      </button>
-      <button type="button" class="filter-pill" data-game-filter="tooling">
-        <BiText text={{ en: 'Tooling (1)', es: 'Herramientas (1)' }} />
-      </button>
+      {
+        filterOptions.map((opt, idx) => (
+          <button
+            type="button"
+            class:list={['filter-pill', { 'is-active': idx === 0 }]}
+            data-game-filter={opt.id}
+          >
+            {typeof opt.label === 'string' ? (
+              `${opt.label} (${opt.count})`
+            ) : (
+              <BiText
+                text={{
+                  en: `${opt.label.en} (${opt.count})`,
+                  es: `${opt.label.es} (${opt.count})`,
+                }}
+              />
+            )}
+          </button>
+        ))
+      }
     </div>
 
     <div class="projects-grid">

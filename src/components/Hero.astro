@@ -2,6 +2,9 @@
 import BiText from './BiText.astro';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
+
+const currentCompany = profile.experience[0];
+const currentRole = currentCompany?.roles[0];
 ---
 
 <section id="about" class="hero section">
@@ -77,8 +80,14 @@ import { profile } from '../data/profile';
           <span class="mono role-label">
             <BiText text={{ en: 'CURRENT ROLE', es: 'ROL ACTUAL' }} />
           </span>
-          <h2 class="aside-title">SoFi Tech Solutions</h2>
-          <p class="aside-sub">Senior Software Engineer</p>
+          <h2 class="aside-title">{currentCompany?.company}</h2>
+          {
+            currentRole && (
+              <p class="aside-sub">
+                <BiText text={currentRole.title} />
+              </p>
+            )
+          }
         </div>
       </div>
 

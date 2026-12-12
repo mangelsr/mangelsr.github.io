@@ -692,7 +692,7 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
     headPivot.add(barrel);
 
     // Target beacon
-    let targetPos = new THREE.Vector3(2.8, -0.7, -0.4);
+    const targetPos = new THREE.Vector3(2.8, -0.7, -0.4);
     const targetRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.6, 0.05, 8, 32),
       new THREE.MeshBasicMaterial({ color: colors.warm })

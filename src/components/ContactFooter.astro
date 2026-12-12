@@ -101,7 +101,9 @@ const { sectionIndex = '04 /' } = Astro.props;
         copyIcon?.removeAttribute('hidden');
         copyText?.removeAttribute('hidden');
       }, 2200);
-    } catch {}
+    } catch {
+      // Clipboard API unavailable or permission denied
+    }
   });
 </script>
 
