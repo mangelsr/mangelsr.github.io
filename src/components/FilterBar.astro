@@ -1,0 +1,28 @@
+---
+export interface FilterOption {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  ariaLabel: string;
+  options: FilterOption[];
+}
+
+const { ariaLabel, options } = Astro.props;
+---
+
+<div class="filter-bar reveal no-print" role="group" aria-label={ariaLabel}>
+  {
+    options.map((opt, idx) => (
+      <button
+        type="button"
+        class:list={['filter-pill', { 'is-active': idx === 0 }]}
+        data-filter={opt.id}
+        aria-pressed={idx === 0 ? 'true' : 'false'}
+      >
+        {opt.label}
+      </button>
+    ))
+  }
+</div>

@@ -1,0 +1,212 @@
+---
+import type { GameProject } from '../data/gamedev';
+import { t, type Lang } from '../utils/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: GameProject;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+---
+
+<article
+  class:list={['glass-card project-card reveal', { 'is-featured': project.featured }]}
+  data-category={project.category}
+>
+  <div class="card-top">
+    <div class="engine-meta">
+      <span class="tag mono">{project.engine}</span>
+      <span class="mono year-chip">{project.year}</span>
+      {project.stars && project.stars > 0 && (
+        <span class="mono star-chip" title="GitHub Stars">
+          <Icon name="star" size={12} />
+          {project.stars}
+        </span>
+      )}
+    </div>
+
+    {project.playableUrl && (
+      <span class="live-pill mono">
+        <span class="live-dot" aria-hidden="true" />
+        <span>{lang === 'es' ? 'JUGABLE' : 'LIVE'}</span>
+      </span>
+    )}
+  </div>
+
+  <h3 class="project-name">{project.name}</h3>
+  <p class="project-tagline">{t(project.tagline, lang)}</p>
+  <p class="project-desc">{t(project.description, lang)}</p>
+
+  <ul class="project-highlights">
+    {project.highlights[lang].map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+
+  <div class="project-tags">
+    {project.tags.map((tag) => (
+      <span class="tech-chip mono">{tag}</span>
+    ))}
+  </div>
+
+  <div class="card-actions no-print">
+    {project.playableUrl && project.playableLabel && (
+      <a
+        href={project.playableUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary btn-sm"
+      >
+        <Icon name="play" size={14} />
+        <span>{t(project.playableLabel, lang)}</span>
+        <Icon name="external" size={13} />
+      </a>
+    )}
+
+    <a
+      href={project.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn-sm"
+    >
+      <Icon name="github" size={15} />
+      <span>GitHub</span>
+      <Icon name="external" size={13} />
+    </a>
+
+    <button
+      type="button"
+      class="btn btn-sm preview-3d-btn"
+      data-diorama={project.diorama}
+      data-repo={project.repo}
+      title={
+        lang === 'es' ? 'Inspeccionar en escena 3D Three.js' : 'Inspect in Three.js 3D Stage'
+      }
+    >
+      <Icon name="cube" size={15} />
+      <span>{lang === 'es' ? 'Ver en 3D' : '3D Stage'}</span>
+    </button>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .project-card.is-featured {
+    border-color: rgba(56, 189, 248, 0.28);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .engine-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .year-chip,
+  .star-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .star-chip {
+    color: #fbbf24;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.32);
+  }
+
+  .live-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: #34d399;
+  }
+
+  .project-name {
+    margin: 0.15rem 0 0;
+    font-size: 1.24rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .project-tagline {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .project-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-soft);
+  }
+
+  .project-highlights {
+    margin: 0.2rem 0 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    margin-top: 0.25rem;
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .btn-sm {
+    padding: 0.48rem 0.85rem;
+    font-size: 0.82rem;
+    border-radius: 0.65rem;
+  }
+
+  .preview-3d-btn {
+    margin-left: auto;
+    color: var(--pill-text);
+    background: var(--pill-bg);
+    border-color: var(--border-accent);
+  }
+</style>

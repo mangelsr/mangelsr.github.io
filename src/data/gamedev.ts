@@ -45,6 +45,14 @@ export interface DioramaInfo {
 }
 
 export const gameDevMeta = {
+  seoTitle: {
+    en: 'Miguel Sanchez — Game Dev & Interactive Three.js Lab',
+    es: 'Miguel Sanchez — Game Dev y Laboratorio Interactivo Three.js',
+  },
+  seoDescription: {
+    en: 'Game development portfolio showcasing Unity 6 procedural generation, Godot 4, Flutter Flame, C++ SFML ECS, and interactive Three.js 3D dioramas.',
+    es: 'Portafolio de desarrollo de videojuegos: generación procedural en Unity 6, Godot 4, Flutter Flame, C++ SFML ECS y dioramas 3D interactivos con Three.js.',
+  },
   badge: {
     en: 'Interactive Three.js Game Lab · Real GitHub Repos',
     es: 'Laboratorio Interactivo Three.js · Repos Reales de GitHub',
@@ -57,20 +65,6 @@ export const gameDevMeta = {
     en: 'From procedural Unity 6 dungeons and multiplayer netcode to Godot 4 card AI, C++ ECS engines, and published Flutter Flame arcade shooters—explored through real-time Three.js dioramas.',
     es: 'Desde mazmorras procedurales en Unity 6 y netcode multijugador hasta IA de cartas en Godot 4, motores ECS en C++ y shooters arcade publicados en Flutter Flame, presentados con dioramas 3D en tiempo real con Three.js.',
   },
-  stats: [
-    {
-      value: '11+',
-      label: { en: 'Public Game Repos', es: 'Repos Públicos de Juegos' },
-    },
-    {
-      value: '2',
-      label: { en: 'Published Releases', es: 'Lanzamientos Publicados' },
-    },
-    {
-      value: '4 Engines',
-      label: { en: 'Unity · Godot · Flame · SFML', es: 'Unity · Godot · Flame · SFML' },
-    },
-  ],
 };
 
 export const dioramas: DioramaInfo[] = [
@@ -534,6 +528,23 @@ export const archivePrototypes: ArchivePrototype[] = [
       en: 'C# scripting exercises and Unity fundamentals',
       es: 'Ejercicios de scripting en C# y fundamentos de Unity',
     },
+  },
+];
+
+const publishedCount = gameProjects.filter((p) => Boolean(p.playableUrl)).length;
+
+export const gameDevStats = [
+  {
+    value: `${gameProjects.length}+`,
+    label: { en: 'Public Game Repos', es: 'Repos Públicos de Juegos' },
+  },
+  {
+    value: String(publishedCount),
+    label: { en: 'Published Releases', es: 'Lanzamientos Publicados' },
+  },
+  {
+    value: '4 Engines',
+    label: { en: 'Unity · Godot · Flame · SFML', es: 'Unity · Godot · Flame · SFML' },
   },
 ];
 

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
 import { gameDevCapabilities } from '../data/gamedev';
 import { profile } from '../data/profile';
 import { DEFAULT_LANG, getLocalizedPath, t, type Lang } from '../utils/i18n';
@@ -16,12 +17,10 @@ const homePath = getLocalizedPath('home', lang);
 
 <section id="gamedev-stack" class="section">
   <div class="container">
-    <div class="section-header reveal">
-      <span class="section-index">02 /</span>
-      <h2 class="section-title">
-        {lang === 'es' ? 'Motores, Shaders y Arquitectura' : 'Engines, Shaders & Architecture'}
-      </h2>
-    </div>
+    <SectionHeader
+      index="02 /"
+      title={lang === 'es' ? 'Motores, Shaders y Arquitectura' : 'Engines, Shaders & Architecture'}
+    />
 
     <div class="cap-grid">
       {

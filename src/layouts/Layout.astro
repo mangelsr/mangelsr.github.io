@@ -23,11 +23,7 @@ interface Props {
 const {
   lang = DEFAULT_LANG,
   page = 'home',
-  title = `${profile.name} — ${
-    lang === 'es'
-      ? 'Senior Software Engineer y Desarrollador Fullstack'
-      : 'Senior Software Engineer & Fullstack Developer'
-  }`,
+  title = t(profile.seoTitle, lang),
   description = t(profile.tagline, lang),
   showDefaultThree = true,
 } = Astro.props;

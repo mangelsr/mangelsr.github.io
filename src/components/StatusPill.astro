@@ -1,0 +1,13 @@
+---
+interface Props {
+  text: string;
+  className?: string;
+}
+
+const { text, className } = Astro.props;
+---
+
+<div class:list={['status-pill', className]}>
+  <span class="pulse-dot" aria-hidden="true"></span>
+  <span>{text}</span>
+</div>

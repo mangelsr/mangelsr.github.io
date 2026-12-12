@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import StatusPill from './StatusPill.astro';
 import { profile } from '../data/profile';
 import { DEFAULT_LANG, getLocalizedPath, t, type Lang } from '../utils/i18n';
 
@@ -17,10 +18,7 @@ const gameDevPath = getLocalizedPath('gamedev', lang);
 <section id="about" class="hero section">
   <div class="container hero-grid">
     <div class="hero-main">
-      <div class="status-pill hero-status reveal is-visible">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span>{t(profile.availability, lang)}</span>
-      </div>
+      <StatusPill text={t(profile.availability, lang)} className="hero-status reveal is-visible" />
 
       <h1 class="hero-name reveal is-visible">
         {profile.name}

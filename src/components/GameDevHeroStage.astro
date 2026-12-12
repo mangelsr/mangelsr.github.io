@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
-import { dioramas, gameDevMeta } from '../data/gamedev';
+import StatusPill from './StatusPill.astro';
+import { dioramas, gameDevMeta, gameDevStats } from '../data/gamedev';
 import { profile } from '../data/profile';
 import { DEFAULT_LANG, getLocalizedPath, t, type Lang } from '../utils/i18n';
 
@@ -10,6 +11,7 @@ interface Props {
 
 const { lang = DEFAULT_LANG } = Astro.props;
 const homePath = getLocalizedPath('home', lang);
+const defaultDiorama = dioramas[0];
 ---
 
 <section id="showcase" class="gamedev-hero section">
@@ -21,10 +23,7 @@ const homePath = getLocalizedPath('home', lang);
             <Icon name="arrow-left" size={14} />
             <span>{lang === 'es' ? 'Volver al Portafolio' : 'Back to Portfolio'}</span>
           </a>
-          <span class="status-pill">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>{t(gameDevMeta.badge, lang)}</span>
-          </span>
+          <StatusPill text={t(gameDevMeta.badge, lang)} />
         </div>
 
         <h1 class="gamedev-title">
@@ -53,7 +52,7 @@ const homePath = getLocalizedPath('home', lang);
 
       <div class="hero-stats glass-card">
         {
-          gameDevMeta.stats.map((s) => (
+          gameDevStats.map((s) => (
             <div class="gstat">
               <div class="gstat-val mono">{s.value}</div>
               <div class="gstat-lbl">{t(s.label, lang)}</div>
@@ -63,7 +62,7 @@ const homePath = getLocalizedPath('home', lang);
       </div>
     </div>
 
-    <div id="stage" class="stage-shell glass-card reveal is-visible">
+    <div id="stage" class="stage-shell glass-card reveal is-visible" data-initial-preset={defaultDiorama.id}>
       <div class="stage-header">
         <div class="stage-title-group">
           <span class="stage-badge mono">
@@ -72,10 +71,10 @@ const homePath = getLocalizedPath('home', lang);
           </span>
           <div class="stage-active-meta">
             <span id="stage-project-ref" class="mono stage-project-ref">
-              {dioramas[0].projectRef}
+              {defaultDiorama.projectRef}
             </span>
             <span id="stage-preset-sub" class="stage-preset-sub">
-              {t(dioramas[0].subtitle, lang)}
+              {t(defaultDiorama.subtitle, lang)}
             </span>
           </div>
         </div>
@@ -131,7 +130,7 @@ const homePath = getLocalizedPath('home', lang);
         ></canvas>
 
         <div class="stage-hint mono" id="stage-hint">
-          {t(dioramas[0].hint, lang)}
+          {t(defaultDiorama.hint, lang)}
         </div>
       </div>
 
@@ -209,9 +208,13 @@ const homePath = getLocalizedPath('home', lang);
       });
     };
 
+    const stageShell = document.getElementById('stage');
+    const initialPreset =
+      (stageShell?.dataset.initialPreset as DioramaPreset | undefined) ?? 'dungeon';
+
     const controller = initGameDevStage({
       canvas,
-      initialPreset: 'dungeon',
+      initialPreset,
       onTelemetry: (stats) => {
         if (fpsEl) fpsEl.textContent = String(stats.fps);
         if (trisEl) trisEl.textContent = stats.triangles.toLocaleString();

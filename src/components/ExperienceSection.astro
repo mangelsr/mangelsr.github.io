@@ -1,5 +1,7 @@
 ---
+import FilterBar from './FilterBar.astro';
 import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
 import { profile } from '../data/profile';
 import { DEFAULT_LANG, t, type Lang } from '../utils/i18n';
 
@@ -19,31 +21,17 @@ const filterOptions = [
 
 <section id="experience" class="section">
   <div class="container">
-    <div class="section-header reveal">
-      <span class="section-index">01 /</span>
-      <h2 class="section-title">
-        {lang === 'es' ? 'Experiencia' : 'Experience'}
-      </h2>
-    </div>
+    <SectionHeader
+      index="01 /"
+      title={lang === 'es' ? 'Experiencia' : 'Experience'}
+    />
 
-    <div
-      class="filter-bar reveal no-print"
-      role="group"
-      aria-label={lang === 'es' ? 'Filtrar experiencia por enfoque' : 'Filter experience by focus'}
-    >
-      {
-        filterOptions.map((opt, idx) => (
-          <button
-            type="button"
-            class:list={['filter-pill', { 'is-active': idx === 0 }]}
-            data-filter={opt.id}
-            aria-pressed={idx === 0 ? 'true' : 'false'}
-          >
-            {opt.label}
-          </button>
-        ))
+    <FilterBar
+      ariaLabel={
+        lang === 'es' ? 'Filtrar experiencia por enfoque' : 'Filter experience by focus'
       }
-    </div>
+      options={filterOptions}
+    />
 
     <div class="timeline">
       {
@@ -113,39 +101,31 @@ const filterOptions = [
 </section>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('#experience [data-filter]');
+  import { initFilterGroup } from '../scripts/filterGroup';
+
   const cards = document.querySelectorAll<HTMLElement>('#experience .timeline-item');
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter || 'all';
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
+  initFilterGroup('#experience', (filter) => {
+    cards.forEach((card) => {
+      const cats = (card.dataset.categories || '').split(' ');
+      const roles = card.querySelectorAll<HTMLElement>('.role-block');
 
-      cards.forEach((card) => {
-        const cats = (card.dataset.categories || '').split(' ');
-        const roles = card.querySelectorAll<HTMLElement>('.role-block');
+      if (filter === 'all') {
+        card.classList.remove('is-filtered-out');
+        card.classList.add('is-visible');
+        roles.forEach((r) => r.classList.remove('is-filtered-out'));
+        return;
+      }
 
-        if (filter === 'all') {
-          card.classList.remove('is-filtered-out');
-          card.classList.add('is-visible');
-          roles.forEach((r) => r.classList.remove('is-filtered-out'));
-          return;
-        }
+      const matchesCompany = cats.includes(filter);
+      card.classList.toggle('is-filtered-out', !matchesCompany);
+      if (matchesCompany) {
+        card.classList.add('is-visible');
+      }
 
-        const matchesCompany = cats.includes(filter);
-        card.classList.toggle('is-filtered-out', !matchesCompany);
-        if (matchesCompany) {
-          card.classList.add('is-visible');
-        }
-
-        roles.forEach((r) => {
-          const rCat = r.dataset.roleCategory || '';
-          r.classList.toggle('is-filtered-out', rCat !== filter);
-        });
+      roles.forEach((r) => {
+        const rCat = r.dataset.roleCategory || '';
+        r.classList.toggle('is-filtered-out', rCat !== filter);
       });
     });
   });

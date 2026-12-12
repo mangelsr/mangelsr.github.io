@@ -46,6 +46,7 @@ export interface CertificationEntry extends LocalizedText {
 export interface Profile {
   name: string;
   initials: string;
+  seoTitle: LocalizedText;
   headline: LocalizedText;
   tagline: LocalizedText;
   location: string;
@@ -67,6 +68,10 @@ export interface Profile {
 export const profile: Profile = {
   name: 'Miguel Sanchez',
   initials: 'MS',
+  seoTitle: {
+    en: 'Miguel Sanchez — Senior Software Engineer & Fullstack Developer',
+    es: 'Miguel Sanchez — Senior Software Engineer y Desarrollador Fullstack',
+  },
   headline: {
     en: 'Fullstack Developer @ SoFi Tech Solutions | NextJS | FastAPI',
     es: 'Desarrollador Fullstack @ SoFi Tech Solutions | NextJS | FastAPI',

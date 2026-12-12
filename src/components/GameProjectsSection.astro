@@ -1,5 +1,8 @@
 ---
+import FilterBar from './FilterBar.astro';
 import Icon from './Icon.astro';
+import ProjectCard from './ProjectCard.astro';
+import SectionHeader from './SectionHeader.astro';
 import { archivePrototypes, gameProjects, type GameCategory } from '../data/gamedev';
 import { DEFAULT_LANG, t, type Lang } from '../utils/i18n';
 
@@ -17,134 +20,37 @@ const categoryCounts = gameProjects.reduce<Record<GameCategory, number>>(
   { unity: 0, godot: 0, flutter: 0, cpp: 0, tooling: 0 }
 );
 
-const filterOptions: {
-  id: 'all' | GameCategory;
-  label: string;
-  count: number;
-}[] = [
-  { id: 'all', label: lang === 'es' ? 'Todos' : 'All', count: gameProjects.length },
-  { id: 'unity', label: 'Unity', count: categoryCounts.unity },
-  { id: 'godot', label: 'Godot 4', count: categoryCounts.godot },
-  { id: 'flutter', label: 'Flutter & Flame', count: categoryCounts.flutter },
-  { id: 'cpp', label: 'C++ / SFML', count: categoryCounts.cpp },
-  { id: 'tooling', label: lang === 'es' ? 'Herramientas' : 'Tooling', count: categoryCounts.tooling },
+const filterOptions = [
+  { id: 'all', label: `${lang === 'es' ? 'Todos' : 'All'} (${gameProjects.length})` },
+  { id: 'unity', label: `Unity (${categoryCounts.unity})` },
+  { id: 'godot', label: `Godot 4 (${categoryCounts.godot})` },
+  { id: 'flutter', label: `Flutter & Flame (${categoryCounts.flutter})` },
+  { id: 'cpp', label: `C++ / SFML (${categoryCounts.cpp})` },
+  {
+    id: 'tooling',
+    label: `${lang === 'es' ? 'Herramientas' : 'Tooling'} (${categoryCounts.tooling})`,
+  },
 ];
 ---
 
 <section id="projects" class="section">
   <div class="container">
-    <div class="section-header reveal">
-      <span class="section-index">01 /</span>
-      <h2 class="section-title">
-        {lang === 'es' ? 'Proyectos de Game Dev' : 'Game Dev Projects'}
-      </h2>
-    </div>
+    <SectionHeader
+      index="01 /"
+      title={lang === 'es' ? 'Proyectos de Game Dev' : 'Game Dev Projects'}
+    />
 
-    <div
-      class="filter-bar reveal no-print"
-      role="group"
-      aria-label={
-        lang === 'es' ? 'Filtrar proyectos de videojuegos por motor' : 'Filter game projects by engine'
+    <FilterBar
+      ariaLabel={
+        lang === 'es'
+          ? 'Filtrar proyectos de videojuegos por motor'
+          : 'Filter game projects by engine'
       }
-    >
-      {
-        filterOptions.map((opt, idx) => (
-          <button
-            type="button"
-            class:list={['filter-pill', { 'is-active': idx === 0 }]}
-            data-game-filter={opt.id}
-            aria-pressed={idx === 0 ? 'true' : 'false'}
-          >
-            {`${opt.label} (${opt.count})`}
-          </button>
-        ))
-      }
-    </div>
+      options={filterOptions}
+    />
 
     <div class="projects-grid">
-      {
-        gameProjects.map((project) => (
-          <article
-            class:list={['glass-card project-card reveal', { 'is-featured': project.featured }]}
-            data-category={project.category}
-          >
-            <div class="card-top">
-              <div class="engine-meta">
-                <span class="tag mono">{project.engine}</span>
-                <span class="mono year-chip">{project.year}</span>
-                {project.stars && project.stars > 0 && (
-                  <span class="mono star-chip" title="GitHub Stars">
-                    <Icon name="star" size={12} />
-                    {project.stars}
-                  </span>
-                )}
-              </div>
-
-              {project.playableUrl && (
-                <span class="live-pill mono">
-                  <span class="live-dot" aria-hidden="true" />
-                  <span>{lang === 'es' ? 'JUGABLE' : 'LIVE'}</span>
-                </span>
-              )}
-            </div>
-
-            <h3 class="project-name">{project.name}</h3>
-            <p class="project-tagline">{t(project.tagline, lang)}</p>
-            <p class="project-desc">{t(project.description, lang)}</p>
-
-            <ul class="project-highlights">
-              {project.highlights[lang].map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-
-            <div class="project-tags">
-              {project.tags.map((tag) => (
-                <span class="tech-chip mono">{tag}</span>
-              ))}
-            </div>
-
-            <div class="card-actions no-print">
-              {project.playableUrl && project.playableLabel && (
-                <a
-                  href={project.playableUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-primary btn-sm"
-                >
-                  <Icon name="play" size={14} />
-                  <span>{t(project.playableLabel, lang)}</span>
-                  <Icon name="external" size={13} />
-                </a>
-              )}
-
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-sm"
-              >
-                <Icon name="github" size={15} />
-                <span>GitHub</span>
-                <Icon name="external" size={13} />
-              </a>
-
-              <button
-                type="button"
-                class="btn btn-sm preview-3d-btn"
-                data-diorama={project.diorama}
-                data-repo={project.repo}
-                title={
-                  lang === 'es' ? 'Inspeccionar en escena 3D Three.js' : 'Inspect in Three.js 3D Stage'
-                }
-              >
-                <Icon name="cube" size={15} />
-                <span>{lang === 'es' ? 'Ver en 3D' : '3D Stage'}</span>
-              </button>
-            </div>
-          </article>
-        ))
-      }
+      {gameProjects.map((project) => <ProjectCard project={project} lang={lang} />)}
     </div>
 
     <div class="archive-box glass-card reveal">
@@ -183,26 +89,18 @@ const filterOptions: {
 </section>
 
 <script>
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('#projects [data-game-filter]');
+  import { initFilterGroup } from '../scripts/filterGroup';
+
   const projectCards = document.querySelectorAll<HTMLElement>('#projects .project-card');
   const previewButtons = document.querySelectorAll<HTMLButtonElement>('#projects .preview-3d-btn');
 
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.gameFilter || 'all';
-      filterButtons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-
-      projectCards.forEach((card) => {
-        const matches = filter === 'all' || card.dataset.category === filter;
-        card.classList.toggle('is-filtered-out', !matches);
-        if (matches) {
-          card.classList.add('is-visible');
-        }
-      });
+  initFilterGroup('#projects', (filter) => {
+    projectCards.forEach((card) => {
+      const matches = filter === 'all' || card.dataset.category === filter;
+      card.classList.toggle('is-filtered-out', !matches);
+      if (matches) {
+        card.classList.add('is-visible');
+      }
     });
   });
 
@@ -225,124 +123,6 @@ const filterOptions: {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.35rem;
-  }
-
-  .project-card {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .project-card.is-featured {
-    border-color: rgba(56, 189, 248, 0.28);
-  }
-
-  .card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .engine-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .year-chip,
-  .star-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
-
-  .star-chip {
-    color: #fbbf24;
-  }
-
-  .live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #34d399;
-    background: rgba(52, 211, 153, 0.12);
-    border: 1px solid rgba(52, 211, 153, 0.32);
-  }
-
-  .live-dot {
-    width: 0.42rem;
-    height: 0.42rem;
-    border-radius: 50%;
-    background: #34d399;
-  }
-
-  .project-name {
-    margin: 0.15rem 0 0;
-    font-size: 1.24rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-
-  .project-tagline {
-    margin: 0;
-    font-size: 0.94rem;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .project-desc {
-    margin: 0;
-    font-size: 0.92rem;
-    color: var(--text-soft);
-  }
-
-  .project-highlights {
-    margin: 0.2rem 0 0;
-    padding-left: 1.15rem;
-    display: grid;
-    gap: 0.35rem;
-    font-size: 0.88rem;
-    color: var(--text-muted);
-  }
-
-  .project-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.38rem;
-    margin-top: 0.25rem;
-  }
-
-  .card-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-top: auto;
-    padding-top: 0.75rem;
-    border-top: 1px dashed var(--border);
-  }
-
-  .btn-sm {
-    padding: 0.48rem 0.85rem;
-    font-size: 0.82rem;
-    border-radius: 0.65rem;
-  }
-
-  .preview-3d-btn {
-    margin-left: auto;
-    color: var(--pill-text);
-    background: var(--pill-bg);
-    border-color: var(--border-accent);
   }
 
   .archive-box {

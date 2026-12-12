@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import SectionHeader from './SectionHeader.astro';
 import { profile } from '../data/profile';
 import { DEFAULT_LANG, t, type Lang } from '../utils/i18n';
 
@@ -12,12 +13,10 @@ const { lang = DEFAULT_LANG } = Astro.props;
 
 <section id="education" class="section">
   <div class="container">
-    <div class="section-header reveal">
-      <span class="section-index">03 /</span>
-      <h2 class="section-title">
-        {lang === 'es' ? 'Educación y Certificaciones' : 'Education & Certifications'}
-      </h2>
-    </div>
+    <SectionHeader
+      index="03 /"
+      title={lang === 'es' ? 'Educación y Certificaciones' : 'Education & Certifications'}
+    />
 
     <div class="edu-layout">
       <div class="edu-list">

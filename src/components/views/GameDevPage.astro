@@ -4,9 +4,9 @@ import GameDevHeroStage from '../GameDevHeroStage.astro';
 import GameProjectsSection from '../GameProjectsSection.astro';
 import GameStackSection from '../GameStackSection.astro';
 import Navbar from '../Navbar.astro';
-import { profile } from '../../data/profile';
+import { gameDevMeta } from '../../data/gamedev';
 import Layout from '../../layouts/Layout.astro';
-import { DEFAULT_LANG, type Lang } from '../../utils/i18n';
+import { DEFAULT_LANG, t, type Lang } from '../../utils/i18n';
 
 interface Props {
   lang?: Lang;
@@ -14,15 +14,8 @@ interface Props {
 
 const { lang = DEFAULT_LANG } = Astro.props;
 
-const title =
-  lang === 'es'
-    ? `${profile.name} — Game Dev y Laboratorio Interactivo Three.js`
-    : `${profile.name} — Game Dev & Interactive Three.js Lab`;
-
-const description =
-  lang === 'es'
-    ? 'Portafolio de desarrollo de videojuegos: generación procedural en Unity 6, Godot 4, Flutter Flame, C++ SFML ECS y dioramas 3D interactivos con Three.js.'
-    : 'Game development portfolio showcasing Unity 6 procedural generation, Godot 4, Flutter Flame, C++ SFML ECS, and interactive Three.js 3D dioramas.';
+const title = t(gameDevMeta.seoTitle, lang);
+const description = t(gameDevMeta.seoDescription, lang);
 ---
 
 <Layout
