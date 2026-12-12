@@ -302,8 +302,51 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
   const onPointerUp = () => endPointerDrag(true);
   const onPointerCancel = () => endPointerDrag(false);
 
+  const onKeyDown = (e: KeyboardEvent) => {
+    let handled = true;
+    switch (e.key) {
+      case 'ArrowLeft':
+        targetSpherical.theta += 0.24;
+        break;
+      case 'ArrowRight':
+        targetSpherical.theta -= 0.24;
+        break;
+      case 'ArrowUp':
+        targetSpherical.phi = THREE.MathUtils.clamp(
+          targetSpherical.phi - 0.16,
+          0.35,
+          Math.PI * 0.46
+        );
+        break;
+      case 'ArrowDown':
+        targetSpherical.phi = THREE.MathUtils.clamp(
+          targetSpherical.phi + 0.16,
+          0.35,
+          Math.PI * 0.46
+        );
+        break;
+      case 'Enter':
+      case ' ':
+        pulseBoost = 1;
+        activeDiorama?.triggerAction();
+        break;
+      default:
+        handled = false;
+    }
+
+    if (handled) {
+      e.preventDefault();
+      if (reducedMotion) {
+        currentSpherical.copy(targetSpherical);
+        renderFrame(0.5, 0.016);
+      }
+    }
+  };
+
+  const keyboardTarget = canvas.parentElement ?? canvas;
   canvas.style.cursor = 'grab';
   canvas.addEventListener('pointerdown', onPointerDown);
+  keyboardTarget.addEventListener('keydown', onKeyDown);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerup', onPointerUp, { passive: true });
   window.addEventListener('pointercancel', onPointerCancel, { passive: true });
@@ -419,6 +462,7 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
       resizeObserver.disconnect();
       themeObserver.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
+      keyboardTarget.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);

@@ -18,7 +18,7 @@ const { lang = DEFAULT_LANG } = Astro.props;
 <Layout lang={lang} page="home">
   <div id="top"></div>
   <Navbar currentPage="home" lang={lang} />
-  <main>
+  <main id="main-content" tabindex="-1">
     <Hero lang={lang} />
     <ExperienceSection lang={lang} />
     <SkillsSection lang={lang} />

@@ -90,6 +90,7 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
         type="button"
         id="theme-toggle"
         class="ctrl-btn"
+        aria-pressed="false"
         aria-label={lang === 'es' ? 'Cambiar tema de color' : 'Toggle color theme'}
         title={lang === 'es' ? 'Cambiar modo Claro / Oscuro' : 'Toggle Dark / Light mode'}
       >
@@ -139,6 +140,13 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
   const themeBtn = document.getElementById('theme-toggle');
   const menuBtn = document.getElementById('menu-toggle');
   const drawer = document.getElementById('mobile-drawer');
+  const header = document.querySelector('.navbar-wrap');
+
+  const syncThemePressed = () => {
+    const isLight = document.documentElement.dataset.theme === 'light';
+    themeBtn?.setAttribute('aria-pressed', String(isLight));
+  };
+  syncThemePressed();
 
   const closeDrawer = () => {
     if (!drawer || drawer.hasAttribute('hidden')) return;
@@ -150,6 +158,7 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
+    syncThemePressed();
     try {
       localStorage.setItem('portfolio-theme', next);
     } catch {
@@ -165,11 +174,24 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     } else {
       drawer.removeAttribute('hidden');
       menuBtn.setAttribute('aria-expanded', 'true');
+      drawer.querySelector<HTMLAnchorElement>('a')?.focus();
     }
   });
 
   drawer?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', closeDrawer);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (
+      drawer &&
+      !drawer.hasAttribute('hidden') &&
+      header &&
+      e.target instanceof Node &&
+      !header.contains(e.target)
+    ) {
+      closeDrawer();
+    }
   });
 
   document.addEventListener('keydown', (e) => {
@@ -213,7 +235,7 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
     width: 2rem;
     height: 2rem;
     border-radius: 0.6rem;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: linear-gradient(135deg, var(--accent-solid-1), var(--accent-solid-2));
     color: #fff;
     font-size: 0.82rem;
     font-weight: 700;
@@ -258,7 +280,7 @@ const navLinks = currentPage === 'gamedev' ? gameDevLinks : homeLinks;
   }
 
   .nav-links a.nav-gamedev.is-current {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: linear-gradient(135deg, var(--accent-solid-1), var(--accent-solid-2));
     color: #fff;
     border-color: transparent;
   }

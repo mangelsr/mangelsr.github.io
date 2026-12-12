@@ -43,6 +43,14 @@ const { sectionIndex = '04 /', lang = DEFAULT_LANG } = Astro.props;
             {lang === 'es' ? '¡Copiado!' : 'Copied!'}
           </span>
         </button>
+        <span
+          id="copy-status"
+          class="sr-only"
+          aria-live="polite"
+          data-copied-msg={
+            lang === 'es' ? 'Correo copiado al portapapeles' : 'Email copied to clipboard'
+          }
+        ></span>
         <a
           href={profile.linkedin}
           target="_blank"
@@ -75,6 +83,7 @@ const { sectionIndex = '04 /', lang = DEFAULT_LANG } = Astro.props;
 
 <script>
   const copyBtn = document.getElementById('copy-email-btn');
+  const copyStatus = document.getElementById('copy-status');
   copyBtn?.addEventListener('click', async () => {
     const email = copyBtn.getAttribute('data-email');
     if (!email || !navigator.clipboard) return;
@@ -89,12 +98,18 @@ const { sectionIndex = '04 /', lang = DEFAULT_LANG } = Astro.props;
       copyText?.setAttribute('hidden', '');
       checkIcon?.removeAttribute('hidden');
       copiedText?.removeAttribute('hidden');
+      if (copyStatus) {
+        copyStatus.textContent = copyStatus.dataset.copiedMsg || '';
+      }
 
       window.setTimeout(() => {
         checkIcon?.setAttribute('hidden', '');
         copiedText?.setAttribute('hidden', '');
         copyIcon?.removeAttribute('hidden');
         copyText?.removeAttribute('hidden');
+        if (copyStatus) {
+          copyStatus.textContent = '';
+        }
       }, 2200);
     } catch {
       // Clipboard API unavailable or permission denied

@@ -103,6 +103,7 @@ const defaultDiorama = dioramas[0];
           dioramas.map((d, idx) => (
             <button
               type="button"
+              id={`tab-${d.id}`}
               class:list={['preset-tab', { 'is-active': idx === 0 }]}
               data-preset={d.id}
               data-ref={d.projectRef}
@@ -110,6 +111,8 @@ const defaultDiorama = dioramas[0];
               data-hint={t(d.hint, lang)}
               role="tab"
               aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls="stage-tabpanel"
+              tabindex={idx === 0 ? 0 : -1}
             >
               {t(d.label, lang)}
             </button>
@@ -117,19 +120,24 @@ const defaultDiorama = dioramas[0];
         }
       </div>
 
-      <div class="stage-canvas-wrap">
-        <canvas
-          id="three-gamedev-stage"
-          class="stage-canvas"
-          role="img"
-          aria-label={
-            lang === 'es'
-              ? 'Escenario 3D interactivo de Three.js para proyectos de videojuegos'
-              : 'Interactive Three.js 3D diorama stage for game development projects'
-          }
-        ></canvas>
+      <div
+        id="stage-tabpanel"
+        class="stage-canvas-wrap"
+        role="tabpanel"
+        tabindex="0"
+        aria-labelledby={`tab-${defaultDiorama.id}`}
+        aria-roledescription={
+          lang === 'es' ? 'escena 3D interactiva' : 'interactive 3D stage'
+        }
+        aria-label={
+          lang === 'es'
+            ? 'Escenario 3D interactivo de Three.js. Usa las flechas para orbitar y Enter o Espacio para activar la acción.'
+            : 'Interactive Three.js 3D diorama stage. Use arrow keys to orbit and Enter or Space to trigger the action.'
+        }
+      >
+        <canvas id="three-gamedev-stage" class="stage-canvas" aria-hidden="true"></canvas>
 
-        <div class="stage-hint mono" id="stage-hint">
+        <div class="stage-hint mono" id="stage-hint" aria-live="polite">
           {t(defaultDiorama.hint, lang)}
         </div>
       </div>
@@ -195,12 +203,15 @@ const defaultDiorama = dioramas[0];
     let isWireframe = false;
     let isAutoRotate = true;
 
+    const tabPanel = document.getElementById('stage-tabpanel');
     const syncTabUI = (preset: DioramaPreset) => {
       presetTabs.forEach((tab) => {
         const active = tab.dataset.preset === preset;
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
         if (active) {
+          tabPanel?.setAttribute('aria-labelledby', tab.id);
           if (refEl) refEl.textContent = tab.dataset.ref || '';
           if (subEl) subEl.textContent = tab.dataset.sub || '';
           if (hintEl) hintEl.textContent = tab.dataset.hint || '';
@@ -224,10 +235,27 @@ const defaultDiorama = dioramas[0];
       onPresetChange: syncTabUI,
     });
 
-    presetTabs.forEach((tab) => {
+    const tabsList = Array.from(presetTabs);
+    tabsList.forEach((tab, idx) => {
       tab.addEventListener('click', () => {
         const preset = tab.dataset.preset as DioramaPreset | undefined;
         if (preset) controller.setPreset(preset);
+      });
+
+      tab.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabsList.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabsList.length) % tabsList.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabsList.length - 1;
+
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const targetTab = tabsList[nextIdx];
+          targetTab.focus();
+          const preset = targetTab.dataset.preset as DioramaPreset | undefined;
+          if (preset) controller.setPreset(preset);
+        }
       });
     });
 
@@ -256,6 +284,7 @@ const defaultDiorama = dioramas[0];
         refEl.textContent = detail.repo;
       }
       document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      tabPanel?.focus({ preventScroll: true });
     });
 
     window.addEventListener('pagehide', () => controller.dispose(), { once: true });
@@ -455,7 +484,7 @@ const defaultDiorama = dioramas[0];
   }
 
   .preset-tab.is-active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: linear-gradient(135deg, var(--accent-solid-1), var(--accent-solid-2));
     color: #fff;
     border-color: transparent;
   }

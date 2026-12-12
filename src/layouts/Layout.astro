@@ -78,6 +78,9 @@ const ogAlternateLocale = lang === 'es' ? 'en_US' : 'es_EC';
     </script>
   </head>
   <body>
+    <a href="#main-content" class="skip-link no-print">
+      {lang === 'es' ? 'Saltar al contenido principal' : 'Skip to main content'}
+    </a>
     {showDefaultThree && <ThreeBackground />}
     <div class="app-shell">
       <slot />
