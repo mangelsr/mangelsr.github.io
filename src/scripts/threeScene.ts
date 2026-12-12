@@ -1,63 +1,9 @@
 import * as THREE from 'three';
-
-interface ThemePalette {
-  fog: number;
-  primary: number;
-  secondary: number;
-  particlePrimary: number;
-  particleSecondary: number;
-  wireOpacity: number;
-  gridOpacity: number;
-  particleOpacity: number;
-}
-
-const DARK_PALETTE: ThemePalette = {
-  fog: 0x050814,
-  primary: 0x38bdf8,
-  secondary: 0x818cf8,
-  particlePrimary: 0x7dd3fc,
-  particleSecondary: 0xa5b4fc,
-  wireOpacity: 0.24,
-  gridOpacity: 0.14,
-  particleOpacity: 0.78,
-};
-
-const LIGHT_PALETTE: ThemePalette = {
-  fog: 0xf4f7fb,
-  primary: 0x0284c7,
-  secondary: 0x4f46e5,
-  particlePrimary: 0x0ea5e9,
-  particleSecondary: 0x6366f1,
-  wireOpacity: 0.18,
-  gridOpacity: 0.11,
-  particleOpacity: 0.45,
-};
-
-function createCircleTexture(): THREE.CanvasTexture {
-  const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const gradient = ctx.createRadialGradient(
-      size / 2,
-      size / 2,
-      0,
-      size / 2,
-      size / 2,
-      size / 2
-    );
-    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    gradient.addColorStop(0.35, 'rgba(255, 255, 255, 0.7)');
-    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, size, size);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
-}
+import {
+  createRadialGlowTexture,
+  disposeObject3D,
+  getScenePalette,
+} from './shared/threeTheme';
 
 export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
   let renderer: THREE.WebGLRenderer;
@@ -73,13 +19,10 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
     return () => {};
   }
 
-  const getPalette = (): ThemePalette =>
-    document.documentElement.dataset.theme === 'light' ? LIGHT_PALETTE : DARK_PALETTE;
-
-  let palette = getPalette();
+  let palette = getScenePalette();
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(palette.fog, 0.032);
+  scene.fog = new THREE.FogExp2(palette.bg, 0.032);
 
   const camera = new THREE.PerspectiveCamera(
     55,
@@ -89,7 +32,8 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
   );
   camera.position.set(0, 1.2, 16);
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const getPixelRatio = () => Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(getPixelRatio());
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 
   const rootGroup = new THREE.Group();
@@ -132,7 +76,7 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
   coreGroup.add(ringMesh);
 
   // Vertex nodes on the inner icosahedron
-  const circleTex = createCircleTexture();
+  const circleTex = createRadialGlowTexture(0.7);
   const corePointsMat = new THREE.PointsMaterial({
     color: palette.particlePrimary,
     size: 0.22,
@@ -145,27 +89,47 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
   const corePoints = new THREE.Points(innerGeo, corePointsMat);
   coreGroup.add(corePoints);
 
-  // 2. Undulating Data Wave Grid below
-  const waveWidth = 44;
-  const waveDepth = 26;
-  const waveSegX = 48;
-  const waveSegZ = 28;
-  const waveGeo = new THREE.PlaneGeometry(waveWidth, waveDepth, waveSegX, waveSegZ);
+  // 2. GPU-driven Undulating Data Wave Grid below
+  const waveGeo = new THREE.PlaneGeometry(44, 26, 48, 28);
   waveGeo.rotateX(-Math.PI / 2);
 
-  const waveBaseY = new Float32Array(waveGeo.attributes.position.count);
-  const posAttr = waveGeo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < posAttr.count; i++) {
-    waveBaseY[i] = posAttr.getY(i);
-  }
+  const waveUniforms = {
+    uTime: { value: 0 },
+    uColor: { value: new THREE.Color(palette.secondary) },
+    uOpacity: { value: palette.gridOpacity * 2.4 },
+    uSize: { value: 0.13 },
+    uPixelRatio: { value: getPixelRatio() },
+    uHalfHeight: { value: Math.max(window.innerHeight, 1) * 0.5 },
+  };
 
-  const waveMat = new THREE.PointsMaterial({
-    color: palette.secondary,
-    size: 0.13,
-    map: circleTex,
+  const waveMat = new THREE.ShaderMaterial({
+    uniforms: waveUniforms,
     transparent: true,
-    opacity: palette.gridOpacity * 2.4,
     depthWrite: false,
+    vertexShader: `
+      uniform float uTime;
+      uniform float uSize;
+      uniform float uPixelRatio;
+      uniform float uHalfHeight;
+      void main() {
+        vec3 pos = position;
+        pos.y += sin(pos.x * 0.28 + uTime * 0.85) * 0.45
+               + cos(pos.z * 0.35 + uTime * 0.65) * 0.35;
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_PointSize = (uSize * uPixelRatio) * (uHalfHeight / max(-mvPosition.z, 0.1));
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      void main() {
+        float dist = length(gl_PointCoord - vec2(0.5));
+        if (dist > 0.5) discard;
+        float alpha = smoothstep(0.5, 0.08, dist) * uOpacity;
+        gl_FragColor = vec4(uColor, alpha);
+      }
+    `,
   });
   const wavePoints = new THREE.Points(waveGeo, waveMat);
   wavePoints.position.set(0, -5.2, -4);
@@ -177,6 +141,7 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
   const particleColors = new Float32Array(particleCount * 3);
   const c1 = new THREE.Color(palette.particlePrimary);
   const c2 = new THREE.Color(palette.particleSecondary);
+  const scratchColor = new THREE.Color();
 
   for (let i = 0; i < particleCount; i++) {
     const i3 = i * 3;
@@ -184,10 +149,10 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
     particlePositions[i3 + 1] = (Math.random() - 0.5) * 28;
     particlePositions[i3 + 2] = (Math.random() - 0.5) * 24 - 4;
 
-    const mixed = c1.clone().lerp(c2, Math.random());
-    particleColors[i3] = mixed.r;
-    particleColors[i3 + 1] = mixed.g;
-    particleColors[i3 + 2] = mixed.b;
+    scratchColor.copy(c1).lerp(c2, Math.random());
+    particleColors[i3] = scratchColor.r;
+    particleColors[i3 + 1] = scratchColor.g;
+    particleColors[i3 + 2] = scratchColor.b;
   }
 
   const fieldGeo = new THREE.BufferGeometry();
@@ -228,16 +193,19 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
   const onResize = () => {
     const width = window.innerWidth;
     const height = Math.max(window.innerHeight, 1);
+    const pr = getPixelRatio();
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(pr);
     renderer.setSize(width, height, false);
+    waveUniforms.uPixelRatio.value = pr;
+    waveUniforms.uHalfHeight.value = height * 0.5;
     coreGroup.position.x = width >= 900 ? 5.2 : 0;
   };
 
   const syncTheme = () => {
-    palette = getPalette();
-    scene.fog = new THREE.FogExp2(palette.fog, 0.032);
+    palette = getScenePalette();
+    scene.fog = new THREE.FogExp2(palette.bg, 0.032);
     innerMat.color.setHex(palette.primary);
     innerMat.opacity = palette.wireOpacity;
     outerMat.color.setHex(palette.secondary);
@@ -246,16 +214,16 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
     ringMat.opacity = palette.wireOpacity * 0.9;
     corePointsMat.color.setHex(palette.particlePrimary);
     corePointsMat.opacity = palette.particleOpacity;
-    waveMat.color.setHex(palette.secondary);
-    waveMat.opacity = palette.gridOpacity * 2.4;
+    waveUniforms.uColor.value.setHex(palette.secondary);
+    waveUniforms.uOpacity.value = palette.gridOpacity * 2.4;
     fieldMat.opacity = palette.particleOpacity;
 
-    const nextC1 = new THREE.Color(palette.particlePrimary);
-    const nextC2 = new THREE.Color(palette.particleSecondary);
+    c1.setHex(palette.particlePrimary);
+    c2.setHex(palette.particleSecondary);
     const colAttr = fieldGeo.attributes.color as THREE.BufferAttribute;
     for (let i = 0; i < particleCount; i++) {
-      const mixed = nextC1.clone().lerp(nextC2, (i % 10) / 10);
-      colAttr.setXYZ(i, mixed.r, mixed.g, mixed.b);
+      scratchColor.copy(c1).lerp(c2, (i % 10) / 10);
+      colAttr.setXYZ(i, scratchColor.r, scratchColor.g, scratchColor.b);
     }
     colAttr.needsUpdate = true;
   };
@@ -293,16 +261,7 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
     coreGroup.position.y = 1.4 - scrollProgress * 3.8;
     coreGroup.position.z = -2 - scrollProgress * 4.5;
 
-    // Wave grid animation
-    for (let i = 0; i < posAttr.count; i++) {
-      const x = posAttr.getX(i);
-      const z = posAttr.getZ(i);
-      const wave =
-        Math.sin(x * 0.28 + elapsed * 0.85) * 0.45 +
-        Math.cos(z * 0.35 + elapsed * 0.65) * 0.35;
-      posAttr.setY(i, waveBaseY[i] + wave);
-    }
-    posAttr.needsUpdate = true;
+    waveUniforms.uTime.value = elapsed;
 
     particleField.rotation.y = elapsed * 0.02 + mouseX * 0.08;
     particleField.rotation.x = mouseY * 0.05;
@@ -331,19 +290,7 @@ export function initThreeBackground(canvas: HTMLCanvasElement): () => void {
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('scroll', updateScroll);
     window.removeEventListener('resize', onResize);
-    innerGeo.dispose();
-    innerWire.dispose();
-    innerMat.dispose();
-    outerGeo.dispose();
-    outerWire.dispose();
-    outerMat.dispose();
-    ringGeo.dispose();
-    ringMat.dispose();
-    corePointsMat.dispose();
-    waveGeo.dispose();
-    waveMat.dispose();
-    fieldGeo.dispose();
-    fieldMat.dispose();
+    disposeObject3D(scene);
     circleTex.dispose();
     renderer.dispose();
   };

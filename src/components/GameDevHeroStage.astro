@@ -70,7 +70,7 @@ import { profile } from '../data/profile';
             THREE.JS WEBGL LAB
           </span>
           <div class="stage-active-meta">
-            <span id="stage-project-ref" class="mono stage-project-ref">Procedural-Generation</span>
+            <span id="stage-project-ref" class="mono stage-project-ref">{dioramas[0].projectRef}</span>
             <span id="stage-preset-sub" class="stage-preset-sub">
               <BiText text={dioramas[0].subtitle} />
             </span>
@@ -164,6 +164,14 @@ import { profile } from '../data/profile';
     let isWireframe = false;
     let isAutoRotate = true;
 
+    const setBiText = (container: HTMLElement | null, en: string, es: string) => {
+      if (!container) return;
+      const enSpan = container.querySelector('[data-lang-en]');
+      const esSpan = container.querySelector('[data-lang-es]');
+      if (enSpan) enSpan.textContent = en;
+      if (esSpan) esSpan.textContent = es;
+    };
+
     const syncTabUI = (preset: DioramaPreset) => {
       presetTabs.forEach((tab) => {
         const active = tab.dataset.preset === preset;
@@ -171,12 +179,8 @@ import { profile } from '../data/profile';
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
         if (active) {
           if (refEl) refEl.textContent = tab.dataset.ref || '';
-          if (subEl) {
-            subEl.innerHTML = `<span data-lang-en>${tab.dataset.subEn || ''}</span><span data-lang-es>${tab.dataset.subEs || ''}</span>`;
-          }
-          if (hintEl) {
-            hintEl.innerHTML = `<span data-lang-en>${tab.dataset.hintEn || ''}</span><span data-lang-es>${tab.dataset.hintEs || ''}</span>`;
-          }
+          setBiText(subEl, tab.dataset.subEn || '', tab.dataset.subEs || '');
+          setBiText(hintEl, tab.dataset.hintEn || '', tab.dataset.hintEs || '');
         }
       });
     };
@@ -227,7 +231,7 @@ import { profile } from '../data/profile';
       document.getElementById('stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
-    window.addEventListener('beforeunload', () => controller.dispose(), { once: true });
+    window.addEventListener('pagehide', () => controller.dispose(), { once: true });
   }
 </script>
 

@@ -1,12 +1,36 @@
 <canvas id="three-bg" class="three-bg" aria-hidden="true"></canvas>
 
 <script>
-  import { initThreeBackground } from '../scripts/threeScene';
-
   const canvas = document.getElementById('three-bg');
-  if (canvas instanceof HTMLCanvasElement) {
-    const cleanup = initThreeBackground(canvas);
-    window.addEventListener('beforeunload', cleanup, { once: true });
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas instanceof HTMLCanvasElement && !prefersReducedMotion) {
+    let cleanup: (() => void) | undefined;
+    let disposed = false;
+
+    const loadScene = async () => {
+      const { initThreeBackground } = await import('../scripts/threeScene');
+      if (disposed) return;
+      cleanup = initThreeBackground(canvas);
+    };
+
+    const scheduleIdle =
+      typeof window.requestIdleCallback === 'function'
+        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 1200 })
+        : (cb: () => void) => window.setTimeout(cb, 150);
+
+    scheduleIdle(() => {
+      void loadScene();
+    });
+
+    window.addEventListener(
+      'pagehide',
+      () => {
+        disposed = true;
+        cleanup?.();
+      },
+      { once: true }
+    );
   }
 </script>
 
