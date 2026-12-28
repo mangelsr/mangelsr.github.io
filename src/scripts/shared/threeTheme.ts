@@ -77,10 +77,14 @@ export function disposeObject3D(root: THREE.Object3D): void {
       child instanceof THREE.Line ||
       child instanceof THREE.Points
     ) {
-      child.geometry?.dispose();
-      const mats = Array.isArray(child.material) ? child.material : [child.material];
-      for (const mat of mats) {
-        mat?.dispose();
+      if (child.userData.sharedGeometry !== true) {
+        child.geometry?.dispose();
+      }
+      if (child.userData.sharedMaterial !== true) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (const mat of mats) {
+          mat?.dispose();
+        }
       }
     }
   });

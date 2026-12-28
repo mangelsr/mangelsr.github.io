@@ -1,72 +1,67 @@
 import * as THREE from 'three';
 import { disposeObject3D } from '../../shared/threeTheme';
+import {
+  applyPaletteToObject,
+  extractInstancedPart,
+  loadDioramaModel,
+} from '../assetLoader';
 import { mulberry32 } from '../prng';
 import type { DioramaContext, DioramaInstance } from '../types';
 
-export function createBallisticsDiorama(ctx: DioramaContext): DioramaInstance {
+export async function createBallisticsDiorama(ctx: DioramaContext): Promise<DioramaInstance> {
   const { group, colors, seed, spawnBurst } = ctx;
   const rand = mulberry32(seed);
+  const gltf = await loadDioramaModel('/models/dioramas/ballistics.glb');
 
+  // Instanced procedural terrain columns
+  const colPart = extractInstancedPart(gltf, 'Terrain_Column', colors, 'Mat_SurfaceSecondary');
+  const tileEntries: { x: number; z: number; h: number }[] = [];
   for (let x = -4; x <= 4; x++) {
     for (let z = -3; z <= 3; z++) {
       if (Math.hypot(x, z) > 4.6) continue;
-      const h = 0.2 + Math.abs(Math.sin(x * 0.6 + z * 0.4 + rand() * 0.2)) * 0.7;
-      const tile = new THREE.Mesh(
-        new THREE.BoxGeometry(0.88, h, 0.88),
-        new THREE.MeshStandardMaterial({
-          color: colors.surface,
-          emissive: colors.secondary,
-          emissiveIntensity: 0.12,
-          roughness: 0.6,
-        })
-      );
-      tile.position.set(x * 0.95, -1.5 + h / 2, z * 0.95);
-      group.add(tile);
+      const h = 0.25 + Math.abs(Math.sin(x * 0.6 + z * 0.4 + rand() * 0.2)) * 0.7;
+      tileEntries.push({ x, z, h });
     }
   }
 
+  const terrainMesh = new THREE.InstancedMesh(
+    colPart.geometry,
+    colPart.material,
+    tileEntries.length
+  );
+  terrainMesh.userData.sharedGeometry = true;
+  const dummy = new THREE.Object3D();
+  tileEntries.forEach((entry, idx) => {
+    dummy.position.set(entry.x * 0.95, -1.5, entry.z * 0.95);
+    dummy.scale.set(1, entry.h, 1);
+    dummy.updateMatrix();
+    terrainMesh.setMatrixAt(idx, dummy.matrix);
+  });
+  terrainMesh.instanceMatrix.needsUpdate = true;
+  group.add(terrainMesh);
+
   const turretPos = new THREE.Vector3(-2.8, -0.55, 0.4);
-  const muzzleOrigin = turretPos.clone().add(new THREE.Vector3(0.7, 0.85, 0));
+  const muzzleOrigin = turretPos.clone().add(new THREE.Vector3(0.75, 0.85, 0));
   const impactOffset = new THREE.Vector3();
 
   const tankGroup = new THREE.Group();
   tankGroup.position.copy(turretPos);
   group.add(tankGroup);
 
-  tankGroup.add(
-    new THREE.Mesh(
-      new THREE.BoxGeometry(1.2, 0.45, 0.9),
-      new THREE.MeshStandardMaterial({
-        color: colors.primary,
-        emissive: colors.primary,
-        emissiveIntensity: 0.25,
-        metalness: 0.5,
-      })
-    )
-  );
+  const tankTemplate = gltf.scene.getObjectByName('Tank_Root');
+  let headPivot: THREE.Object3D | undefined;
+  let barrelPivot: THREE.Object3D | undefined;
 
-  const headPivot = new THREE.Group();
-  headPivot.position.y = 0.35;
-  tankGroup.add(headPivot);
+  if (tankTemplate) {
+    const tankModel = tankTemplate.clone(true);
+    applyPaletteToObject(tankModel, colors);
+    tankGroup.add(tankModel);
+    headPivot = tankModel.getObjectByName('Tank_TurretPivot');
+    barrelPivot = tankModel.getObjectByName('Tank_BarrelPivot');
+  }
 
-  headPivot.add(
-    new THREE.Mesh(
-      new THREE.SphereGeometry(0.38, 14, 10),
-      new THREE.MeshStandardMaterial({ color: colors.secondary, metalness: 0.6 })
-    )
-  );
-
-  const barrel = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.1, 1.25, 10),
-    new THREE.MeshStandardMaterial({
-      color: colors.warm,
-      emissive: colors.warm,
-      emissiveIntensity: 0.25,
-    })
-  );
-  barrel.rotation.z = -Math.PI * 0.3;
-  barrel.position.set(0.55, 0.32, 0);
-  headPivot.add(barrel);
+  const barrelBaseX = barrelPivot?.position.x ?? 0.34;
+  let recoilOffset = 0;
 
   const targetPos = new THREE.Vector3(2.8, -0.7, -0.4);
   const targetRing = new THREE.Mesh(
@@ -116,6 +111,7 @@ export function createBallisticsDiorama(ctx: DioramaContext): DioramaInstance {
       flightT += dt * 0.72;
       if (flightT >= 1) {
         flightT = 0;
+        recoilOffset = 0.16;
         impactOffset.copy(targetPos);
         impactOffset.y += 0.2;
         spawnBurst(impactOffset, colors.warm, 14, 4.0);
@@ -124,13 +120,20 @@ export function createBallisticsDiorama(ctx: DioramaContext): DioramaInstance {
       shell.position.y += Math.sin(flightT * Math.PI) * 2.9;
 
       targetRing.scale.setScalar(0.9 + Math.sin(elapsed * 5) * 0.14);
-      headPivot.rotation.y = Math.atan2(-(targetPos.z - turretPos.z), targetPos.x - turretPos.x);
+      if (headPivot) {
+        headPivot.rotation.y = Math.atan2(-(targetPos.z - turretPos.z), targetPos.x - turretPos.x);
+      }
+      if (barrelPivot) {
+        recoilOffset = Math.max(0, recoilOffset - dt * 0.75);
+        barrelPivot.position.x = barrelBaseX - recoilOffset;
+      }
     },
     triggerAction: () => {
       targetPos.set(1.5 + Math.random() * 2.2, -0.7, (Math.random() - 0.5) * 3.8);
       targetRing.position.copy(targetPos);
       rebuildArc();
       flightT = 0;
+      recoilOffset = 0.22;
       spawnBurst(muzzleOrigin, colors.primary, 10, 3.0);
     },
   };

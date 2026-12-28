@@ -1,27 +1,31 @@
 import * as THREE from 'three';
+import {
+  applyPaletteToObject,
+  extractInstancedPart,
+  loadDioramaModel,
+} from '../assetLoader';
 import type { DioramaContext, DioramaInstance } from '../types';
 
-export function createCombatDiorama(ctx: DioramaContext): DioramaInstance {
+export async function createCombatDiorama(ctx: DioramaContext): Promise<DioramaInstance> {
   const { group, colors, spawnBurst } = ctx;
+  const gltf = await loadDioramaModel('/models/dioramas/combat.glb');
 
-  const core = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.15, 0),
-    new THREE.MeshStandardMaterial({
-      color: colors.surface,
-      emissive: colors.primary,
-      emissiveIntensity: 0.4,
-      metalness: 0.7,
-      roughness: 0.2,
-    })
-  );
-  core.position.y = 0.5;
-  group.add(core);
+  const coreContainer = new THREE.Group();
+  coreContainer.position.y = 0.5;
+  group.add(coreContainer);
+
+  const coreTemplate = gltf.scene.getObjectByName('Combat_Core');
+  if (coreTemplate) {
+    const coreModel = coreTemplate.clone(true);
+    applyPaletteToObject(coreModel, colors);
+    coreContainer.add(coreModel);
+  }
 
   const coreWire = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.38, 0)),
-    new THREE.LineBasicMaterial({ color: colors.primary, transparent: true, opacity: 0.85 })
+    new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.42, 0)),
+    new THREE.LineBasicMaterial({ color: colors.primary, transparent: true, opacity: 0.65 })
   );
-  core.add(coreWire);
+  coreContainer.add(coreWire);
 
   const ringConfigs = [
     { radius: 2.3, color: colors.primary, tiltX: 0.55, tiltZ: 0.2, speed: 0.9 },
@@ -29,7 +33,8 @@ export function createCombatDiorama(ctx: DioramaContext): DioramaInstance {
     { radius: 3.6, color: colors.emerald, tiltX: 0.25, tiltZ: -0.75, speed: 0.55 },
   ];
 
-  const nodeGeo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+  const nodePart = extractInstancedPart(gltf, 'ECS_Node', colors, 'Mat_Primary');
+  nodePart.material.dispose();
   const pivots: { group: THREE.Group; speed: number }[] = [];
 
   ringConfigs.forEach((cfg, idx) => {
@@ -49,11 +54,16 @@ export function createCombatDiorama(ctx: DioramaContext): DioramaInstance {
       color: cfg.color,
       emissive: cfg.color,
       emissiveIntensity: 0.65,
+      metalness: 0.5,
+      roughness: 0.28,
     });
     for (let n = 0; n < 3; n++) {
       const angle = (n / 3) * Math.PI * 2;
-      const node = new THREE.Mesh(nodeGeo, nodeMat);
+      const node = new THREE.Mesh(nodePart.geometry, nodeMat);
+      node.userData.sharedGeometry = true;
+      node.userData.sharedMaterial = n > 0;
       node.position.set(Math.cos(angle) * cfg.radius, 0, Math.sin(angle) * cfg.radius);
+      node.lookAt(0, 0, 0);
       pivot.add(node);
     }
 
@@ -73,9 +83,9 @@ export function createCombatDiorama(ctx: DioramaContext): DioramaInstance {
   return {
     update: (elapsed, dt) => {
       burstScale += (1 - burstScale) * Math.min(dt * 6, 1);
-      core.rotation.y = elapsed * 0.7;
-      core.rotation.x = Math.sin(elapsed * 0.5) * 0.25;
-      core.scale.setScalar(burstScale);
+      coreContainer.rotation.y = elapsed * 0.7;
+      coreContainer.rotation.x = Math.sin(elapsed * 0.5) * 0.25;
+      coreContainer.scale.setScalar(burstScale);
       slashArc.rotation.z = elapsed * 2.8;
 
       for (const p of pivots) {

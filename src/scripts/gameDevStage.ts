@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { DioramaPreset } from '../data/gamedev';
 import {
   createRadialGlowTexture,
@@ -63,6 +64,14 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(colors.bg, 0.022);
+
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  const roomEnv = new RoomEnvironment();
+  const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+  scene.environment = envTarget.texture;
+  scene.environmentIntensity = 0.65;
+  roomEnv.dispose();
+  pmremGenerator.dispose();
 
   const camera = new THREE.PerspectiveCamera(46, 16 / 10, 0.1, 140);
   const targetSpherical = new THREE.Spherical(13.5, Math.PI * 0.34, Math.PI * 0.22);
@@ -176,7 +185,7 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
   scene.add(starField);
 
   // Diorama container & transient particle bursts
-  const dioramaGroup = new THREE.Group();
+  let dioramaGroup = new THREE.Group();
   scene.add(dioramaGroup);
 
   const bursts = new BurstSystem();
@@ -206,12 +215,9 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
   const clearDioramaGroup = () => {
     activeDiorama?.dispose?.();
     activeDiorama = null;
-    while (dioramaGroup.children.length > 0) {
-      const child = dioramaGroup.children[0];
-      dioramaGroup.remove(child);
-      disposeObject3D(child);
-    }
-    dioramaGroup.scale.set(1, 1, 1);
+    scene.remove(dioramaGroup);
+    disposeObject3D(dioramaGroup);
+    dioramaGroup = new THREE.Group();
   };
 
   const rebuildDiorama = async () => {
@@ -221,9 +227,9 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
 
     if (isDisposed || version !== buildVersion) return;
 
-    clearDioramaGroup();
-    activeDiorama = factory({
-      group: dioramaGroup,
+    const nextGroup = new THREE.Group();
+    const nextInstance = await factory({
+      group: nextGroup,
       colors,
       seed: currentSeed,
       getElapsedTime: () => clock.getElapsedTime(),
@@ -233,6 +239,17 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
         void rebuildDiorama();
       },
     });
+
+    if (isDisposed || version !== buildVersion) {
+      nextInstance.dispose?.();
+      disposeObject3D(nextGroup);
+      return;
+    }
+
+    clearDioramaGroup();
+    dioramaGroup = nextGroup;
+    scene.add(dioramaGroup);
+    activeDiorama = nextInstance;
 
     applyWireframeToDiorama();
     onPresetChange?.(presetToBuild);
@@ -470,6 +487,7 @@ export function initGameDevStage(options: StageOptions): GameDevStageController 
       clearDioramaGroup();
       bursts.dispose();
       disposeObject3D(scene);
+      envTarget.dispose();
       glowTex.dispose();
       renderer.dispose();
     },

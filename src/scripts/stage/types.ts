@@ -41,4 +41,4 @@ export interface DioramaInstance {
   dispose?: () => void;
 }
 
-export type DioramaFactory = (ctx: DioramaContext) => DioramaInstance;
+export type DioramaFactory = (ctx: DioramaContext) => DioramaInstance | Promise<DioramaInstance>;
